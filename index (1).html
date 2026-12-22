@@ -1,0 +1,3560 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#090D1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="NEXUS AI ULTRA — современная ИИ-платформа для чата, генерации картинок, обложек и подготовки видео.">
+<title>NEXUS AI ULTRA — ИИ-платформа нового поколения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #090D1A;
+  --bg-elev: #0F1528;
+  --bg-card: rgba(18, 24, 43, 0.88);
+  --bg-card-solid: #12182B;
+  --bg-input: #0B1020;
+  --border: rgba(148, 163, 224, 0.16);
+  --border-strong: rgba(148, 163, 224, 0.28);
+  --text: #F8FAFC;
+  --text-muted: #9AA7C7;
+  --text-dim: #6C7A9E;
+  --accent: #6366F1;
+  --accent-2: #EC4899;
+  --accent-3: #06B6D4;
+  --gold: #F59E0B;
+  --gold-soft: rgba(245, 158, 11, 0.16);
+  --green: #10B981;
+  --green-soft: rgba(16, 185, 129, 0.16);
+  --red: #EF4444;
+  --grad-main: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
+  --grad-blue: linear-gradient(135deg, #3B82F6 0%, #6366F1 100%);
+  --grad-gold: linear-gradient(135deg, #F59E0B 0%, #F97316 55%, #EC4899 100%);
+  --grad-teal: linear-gradient(135deg, #06B6D4 0%, #10B981 100%);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --sidebar-w: 256px;
+  --header-h: 60px;
+  --bottom-nav-h: 64px;
+}
+
+[data-theme="light"] {
+  --bg: #F3F6FD;
+  --bg-elev: #FFFFFF;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-card-solid: #FFFFFF;
+  --bg-input: #F8FAFF;
+  --border: rgba(30, 41, 82, 0.12);
+  --border-strong: rgba(30, 41, 82, 0.24);
+  --text: #0F172A;
+  --text-muted: #475569;
+  --text-dim: #64748B;
+  --shadow: 0 10px 26px rgba(30, 41, 82, 0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  line-height: 1.5;
+}
+
+/* Ambient Orbs */
+.bg-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.24;
+  pointer-events: none;
+  animation: orbFloat 18s ease-in-out infinite alternate;
+}
+[data-theme="light"] .orb { opacity: 0.14; }
+.orb-1 { width: 380px; height: 380px; background: #6366F1; top: -120px; left: -100px; }
+.orb-2 { width: 340px; height: 340px; background: #EC4899; top: 32%; right: -110px; animation-delay: -6s; }
+.orb-3 { width: 320px; height: 320px; background: #06B6D4; bottom: -120px; left: 22%; animation-delay: -11s; }
+@keyframes orbFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(24px, -20px, 0) scale(1.08); }
+}
+
+/* Dynamic Island */
+.island-wrap {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 960;
+  pointer-events: none;
+}
+.dynamic-island {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(8, 11, 20, 0.94);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  transform: translateY(-14px) scale(0.86);
+  transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: 90vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dynamic-island.show { opacity: 1; transform: translateY(0) scale(1); }
+.island-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 10px #10B981;
+  flex-shrink: 0;
+}
+.island-dot.busy {
+  background: #F59E0B;
+  box-shadow: 0 0 10px #F59E0B;
+  animation: pulseDot 1s infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+}
+
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ==================== ANIMATED BUTTONS (ALL BUTTONS) ==================== */
+.btn, .role-pill, .nav-item, .bnav-btn, .starter-card, .chip-status, .avatar-btn, .google-pill, .tg-pill {
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  will-change: transform;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-card-solid);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.16);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-primary, .btn-blue, .btn-gold, .btn-teal {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.btn-primary {
+  background: var(--grad-main);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 8px 22px rgba(99, 102, 241, 0.34);
+}
+.btn-blue {
+  background: var(--grad-blue);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(59, 130, 246, 0.34);
+}
+.btn-gold {
+  background: var(--grad-gold);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.38), 0 8px 22px rgba(245, 158, 11, 0.32);
+}
+.btn-teal {
+  background: var(--grad-teal);
+}
+.btn-danger {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #FCA5A5;
+}
+.btn-ghost { background: transparent; box-shadow: none; }
+.btn-sm { padding: 7px 12px; font-size: 13px; }
+.btn-xs { padding: 5px 10px; font-size: 12px; }
+.btn-icon { width: 38px; height: 38px; padding: 0; border-radius: 50%; flex-shrink: 0; }
+.btn-full { width: 100%; }
+
+/* Shimmer glare on main CTA buttons */
+.btn-primary::after, .btn-gold::after, .btn-blue::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: btnShimmer 4.2s ease-in-out infinite;
+}
+@keyframes btnShimmer {
+  0%, 72% { left: -120%; }
+  100% { left: 160%; }
+}
+
+/* Ripple wave element */
+.ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: rippleAnim 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+@keyframes rippleAnim {
+  to { transform: scale(2.8); opacity: 0; }
+}
+
+/* ==================== LAYOUT ==================== */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100dvh;
+}
+
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-card);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-right: 1px solid var(--border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  z-index: 40;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  color: var(--text);
+  cursor: pointer;
+}
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--grad-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 17px;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.42);
+  flex-shrink: 0;
+}
+.brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; line-height: 1.15; }
+.brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+.nav-list { display: flex; flex-direction: column; gap: 5px; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease;
+}
+.nav-item:hover { background: rgba(99, 102, 241, 0.12); color: var(--text); }
+.nav-item:active { transform: scale(0.95); }
+.nav-item.active {
+  background: var(--grad-main);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+}
+.nav-item .nav-ico { font-size: 18px; width: 22px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sidebar-card {
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.26);
+  border-radius: 16px;
+  padding: 12px;
+  margin-top: auto;
+}
+.sidebar-card-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.sidebar-card-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+.sidebar-footer { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+.main-wrap {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Top Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  height: var(--header-h);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(9, 13, 26, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  max-width: 100%;
+}
+[data-theme="light"] .topbar { background: rgba(243, 246, 253, 0.9); }
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.mobile-brand .brand-logo {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.chip-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chip-status:active { transform: scale(0.92); }
+
+.plan-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+.plan-free { background: rgba(148, 163, 184, 0.22); color: var(--text); }
+.plan-pro { background: var(--grad-blue); color: #fff; }
+.plan-ultra { background: var(--grad-gold); color: #fff; }
+
+.avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card-solid);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.avatar-btn:active { transform: scale(0.92); }
+.avatar-circle {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--grad-main);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Main Content */
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 18px 34px;
+  min-width: 0;
+}
+.section { display: none; width: 100%; max-width: 100%; min-width: 0; animation: fadeIn 0.22s ease; }
+.section.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  background: var(--bg-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+.card + .card { margin-top: 14px; }
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.section-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.section-sub { margin: 4px 0 0; color: var(--text-muted); font-size: 13.5px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; min-width: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; min-width: 0; }
+
+/* Forms */
+.input, .textarea, .select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.input:focus, .textarea:focus, .select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+}
+.textarea { resize: vertical; min-height: 88px; }
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+/* Horizontal Scroll Pills (strictly contained inside parent) */
+.scroll-pills {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-pills::-webkit-scrollbar { display: none; }
+
+.role-pill {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card-solid);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease;
+}
+.role-pill:active { transform: scale(0.92); }
+.role-pill.active {
+  background: var(--grad-main);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* ==================== FULL-HEIGHT MODERN CHAT ==================== */
+.chat-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--header-h) - 36px);
+  min-height: 460px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: 10px;
+}
+
+.chat-topbar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.chat-topbar::-webkit-scrollbar { display: none; }
+.chat-topbar .select {
+  width: auto;
+  min-width: 155px;
+  max-width: 210px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.chat-topbar .btn { flex-shrink: 0; white-space: nowrap; }
+
+.chat-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-box {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 100%;
+}
+.chat-box.drag-over {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px rgba(99, 102, 241, 0.4);
+}
+
+.chat-welcome {
+  margin: auto 0;
+  width: 100%;
+  max-width: 100%;
+}
+.chat-welcome-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+.chat-welcome-head h2 {
+  margin: 0 0 5px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+}
+.chat-welcome-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.starter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.starter-card {
+  text-align: left;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 13px;
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+  min-width: 0;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+}
+.starter-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.starter-card:active { transform: scale(0.95); }
+.starter-ico { font-size: 21px; margin-bottom: 5px; }
+.starter-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; color: var(--text); }
+.starter-desc { font-size: 12px; color: var(--text-muted); }
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+  gap: 5px;
+  min-width: 0;
+}
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.ai { align-self: flex-start; align-items: flex-start; }
+.msg-meta { font-size: 11px; color: var(--text-dim); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.msg-bubble {
+  padding: 12px 15px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.msg.user .msg-bubble {
+  background: var(--grad-main);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+.msg.ai .msg-bubble {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-bottom-left-radius: 6px;
+}
+.code-wrap {
+  margin: 8px 0;
+  border-radius: 12px;
+  background: #060913;
+  border: 1px solid rgba(148, 163, 224, 0.2);
+  overflow: hidden;
+  max-width: 100%;
+}
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 11.5px;
+  color: #94A3B8;
+}
+.code-wrap pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: #E2E8F0;
+}
+.msg-bubble code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(99, 102, 241, 0.2);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+.msg-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.msg-img-preview { max-width: 210px; border-radius: 12px; margin-bottom: 6px; border: 1px solid rgba(255, 255, 255, 0.2); }
+
+.followup-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.scroll-down-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: none;
+  z-index: 10;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.scroll-down-btn.show { display: inline-flex; }
+
+.chat-composer {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 9px 11px;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.attach-preview {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 7px;
+  background: rgba(99, 102, 241, 0.16);
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.attach-preview.show { display: flex; }
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.composer-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  resize: none;
+  min-height: 38px;
+  max-height: 132px;
+  outline: none;
+  padding: 7px 4px;
+  line-height: 1.45;
+}
+.composer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+
+/* AI Arena */
+.arena-box { display: none; flex-shrink: 0; }
+.arena-box.show { display: block; }
+.arena-col {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.arena-col.ultra { border-color: rgba(245, 158, 11, 0.45); }
+.arena-out { min-height: 90px; max-height: 220px; overflow-y: auto; font-size: 13px; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+
+/* IMAGES SECTION */
+.img-preview-stage {
+  min-height: 300px;
+  border-radius: 16px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-input);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  gap: 10px;
+  width: 100%;
+  overflow: hidden;
+}
+.img-preview-stage img {
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  cursor: zoom-in;
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  width: 100%;
+}
+.switch-row.ultra-row {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.09), rgba(236, 72, 153, 0.09));
+}
+.toggle-pill {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  position: relative;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+.toggle-pill::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toggle-pill.on { background: var(--green); }
+.toggle-pill.on::after { transform: translateX(20px); }
+
+/* VIDEO STUDIO */
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.2);
+  color: #A5B4FC;
+  margin-bottom: 10px;
+}
+[data-theme="light"] .step-badge { color: #4F46E5; }
+.video-drop {
+  border: 2px dashed var(--border-strong);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  background: var(--bg-input);
+  cursor: pointer;
+}
+.video-player { width: 100%; max-height: 260px; border-radius: 14px; background: #000; margin-top: 10px; display: none; }
+.progress-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; margin-bottom: 12px; }
+.progress-fill { height: 100%; width: 0%; background: var(--grad-teal); transition: width 0.3s ease; }
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 13.5px;
+  margin-bottom: 8px;
+}
+.checklist-item.done { border-color: rgba(16, 185, 129, 0.45); background: var(--green-soft); }
+
+/* GALLERY */
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.gallery-item {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.gallery-thumb { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #05070F; cursor: zoom-in; }
+.gallery-body { padding: 11px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.gallery-title { font-size: 13px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* PRICING & FAQ */
+.price-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+.price-card.popular { border: 2px solid #6366F1; box-shadow: 0 16px 36px rgba(99, 102, 241, 0.2); }
+.price-card.ultra { border: 2px solid #F59E0B; box-shadow: 0 16px 36px rgba(245, 158, 11, 0.2); }
+.discount-ribbon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--grad-gold);
+  color: #fff;
+}
+.price-old { font-size: 14px; color: var(--text-dim); text-decoration: line-through; margin-right: 8px; }
+.price-now { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.price-period { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+.feat-list { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; flex: 1; }
+.feat-list li { display: flex; align-items: flex-start; gap: 8px; }
+
+.bonus-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+.bonus-day { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 9px 5px; text-align: center; font-size: 12px; }
+.bonus-day.claimed { background: var(--green-soft); border-color: rgba(16, 185, 129, 0.5); }
+.bonus-day.today { border-color: #F59E0B; background: var(--gold-soft); }
+
+.faq-item { border: 1px solid var(--border); border-radius: 14px; background: var(--bg-input); margin-bottom: 8px; overflow: hidden; }
+.faq-q {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 13px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  text-align: left;
+}
+.faq-a { display: none; padding: 0 15px 13px; font-size: 13.5px; color: var(--text-muted); }
+.faq-item.open .faq-a { display: block; }
+
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cmp-table th, .cmp-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.cmp-table th { color: var(--text-muted); font-weight: 700; }
+
+/* Footer */
+.site-footer {
+  margin-top: 28px;
+  padding: 20px 18px 28px;
+  border-top: 1px solid var(--border);
+  background: rgba(9, 13, 26, 0.65);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+[data-theme="light"] .site-footer { background: rgba(255, 255, 255, 0.8); }
+.footer-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.legal-link { color: #A5B4FC; text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; font: inherit; }
+[data-theme="light"] .legal-link { color: #4F46E5; }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 15, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 900;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #0D1324;
+  color: #F8FAFC;
+  border: 1px solid rgba(148, 163, 224, 0.24);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  position: relative;
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+.modal-card.wide { max-width: 720px; }
+[data-theme="light"] .modal-card:not(.auth-dark) { background: #FFFFFF; color: #0F172A; }
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 224, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font-size: 17px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-dark {
+  background: radial-gradient(circle at top, #131D38 0%, #0A0F1E 70%);
+  color: #F8FAFC;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+.auth-title { text-align: center; font-size: 22px; font-weight: 800; margin: 4px 0 6px; }
+.auth-sub { text-align: center; font-size: 13px; color: #94A3B8; margin: 0 0 16px; }
+.auth-input-wrap { position: relative; margin-bottom: 11px; }
+.auth-input {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 14px;
+  padding: 12px 40px 12px 14px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+.eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94A3B8; cursor: pointer; font-size: 16px; }
+.auth-divider { display: flex; align-items: center; gap: 10px; color: #64748B; font-size: 12px; margin: 14px 0; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: rgba(148, 163, 184, 0.2); }
+.social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.google-pill { background: #fff; color: #0F172A; border: none; border-radius: 999px; padding: 11px 12px; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+.tg-pill { background: #0088CC; color: #fff; border: none; border-radius: 999px; padding: 11px 12px; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+
+/* Bottom Nav & Drawer */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--bottom-nav-h);
+  background: rgba(9, 13, 26, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  z-index: 60;
+  padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+  justify-content: space-around;
+  align-items: center;
+}
+[data-theme="light"] .bottom-nav { background: rgba(255, 255, 255, 0.96); }
+.bnav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 5px 2px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+.bnav-btn:active { transform: scale(0.88); }
+.bnav-btn .ico { font-size: 19px; line-height: 1; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.bnav-btn.active { color: #818CF8; }
+.bnav-btn.active .ico { transform: translateY(-2px) scale(1.14); }
+[data-theme="light"] .bnav-btn.active { color: #4F46E5; }
+
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(3, 6, 15, 0.68); z-index: 800; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 276px;
+  max-width: 84vw;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  z-index: 810;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: translateX(-105%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+}
+.drawer.open { transform: translateX(0); }
+
+.hp-field { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+#editorCanvas, #shareCanvas { width: 100%; max-height: 340px; object-fit: contain; border-radius: 14px; background: #05070F; }
+.only-mobile { display: none; }
+
+/* ==================== STRICT MOBILE PRIORITY (<= 900px OR .mode-mobile) ==================== */
+@media (max-width: 900px) {
+  :root { --header-h: 54px; }
+  .sidebar { display: none !important; }
+  .mobile-brand { display: inline-flex !important; }
+  .only-mobile { display: inline-flex !important; }
+  .hide-mobile { display: none !important; }
+  .bottom-nav { display: flex !important; }
+  .topbar { padding: 0 10px; gap: 6px; }
+  .topbar-left, .topbar-right { gap: 5px; }
+  .chip-status { padding: 4px 8px; font-size: 11.5px; gap: 4px; }
+  .avatar-btn { padding: 3px 8px 3px 4px; font-size: 11.5px; gap: 5px; }
+  .avatar-circle { width: 22px; height: 22px; font-size: 11px; }
+  .content { padding: 10px 10px calc(var(--bottom-nav-h) + 22px); }
+  .chat-shell { height: calc(100dvh - var(--header-h) - var(--bottom-nav-h) - 20px); min-height: 410px; }
+  .site-footer { padding: 16px 12px calc(var(--bottom-nav-h) + 22px); }
+  .grid-2, .grid-3, .starter-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .bonus-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card { padding: 14px; }
+  .section-title { font-size: 19px; }
+  .msg { max-width: 94%; }
+}
+
+body.mode-mobile .sidebar { display: none !important; }
+body.mode-mobile .mobile-brand { display: inline-flex !important; }
+body.mode-mobile .only-mobile { display: inline-flex !important; }
+body.mode-mobile .hide-mobile { display: none !important; }
+body.mode-mobile .bottom-nav { display: flex !important; }
+body.mode-mobile .grid-2,
+body.mode-mobile .grid-3,
+body.mode-mobile .starter-grid { grid-template-columns: minmax(0, 1fr) !important; }
+</style>
+</head>
+<body class="mode-desktop">
+
+<div class="bg-ambient" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="island-wrap" aria-live="polite">
+  <div id="dynamicIsland" class="dynamic-island">
+    <span id="islandDot" class="island-dot"></span>
+    <span id="islandText">NEXUS AI ULTRA готов к работе</span>
+  </div>
+</div>
+
+<input type="text" id="hpWebsite" name="website_url_verify" class="hp-field" tabindex="-1" autocomplete="off">
+
+<!-- Mobile Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop" data-act="closeDrawer"></div>
+<aside id="mobileDrawer" class="drawer" aria-label="Меню">
+  <div style="display:flex;align-items:center;justify-content:space-between;">
+    <div class="brand" data-act="goTab" data-tab="chat">
+      <div class="brand-logo">N</div>
+      <div>
+        <div class="brand-title">NEXUS AI ULTRA</div>
+        <div class="brand-sub">ИИ-платформа 2026</div>
+      </div>
+    </div>
+    <button class="btn btn-xs btn-ghost" data-act="closeDrawer">✕</button>
+  </div>
+  <div class="nav-list">
+    <button class="nav-item active" data-act="goTab" data-tab="chat"><span class="nav-ico">💬</span>Чат и Арена</button>
+    <button class="nav-item" data-act="goTab" data-tab="images"><span class="nav-ico">🎨</span>Картинки</button>
+    <button class="nav-item" data-act="goTab" data-tab="video"><span class="nav-ico">🎬</span>Видео-студия</button>
+    <button class="nav-item" data-act="goTab" data-tab="gallery"><span class="nav-ico">🖼️</span>Мои работы</button>
+    <button class="nav-item" data-act="goTab" data-tab="pricing"><span class="nav-ico">💎</span>Тарифы и бонусы</button>
+  </div>
+  <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+  <button class="btn btn-sm btn-full" data-act="toggleTheme">☀️ / 🌙 Сменить тему</button>
+  <button class="btn btn-sm btn-full" data-act="toggleSound">🔊 Звуки: <span id="drawerSoundLabel">Вкл</span></button>
+  <button class="btn btn-sm btn-full" data-act="openSettings">⚙️ Настройки API</button>
+  <button class="btn btn-sm btn-teal btn-full" data-act="installPWA">📲 Установить приложение</button>
+  <div style="margin-top:auto;font-size:11.5px;color:var(--text-muted);padding-top:10px;border-top:1px solid var(--border);">
+    <div><strong>Джатдоев Али Пилялович</strong></div>
+    <div>Самозанятый (НПД) • ИНН 091602408325</div>
+  </div>
+</aside>
+
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar" aria-label="Навигация">
+    <div class="brand" data-act="goTab" data-tab="chat">
+      <div class="brand-logo">N</div>
+      <div>
+        <div class="brand-title">NEXUS AI ULTRA</div>
+        <div class="brand-sub">Умный ИИ в 1 клик ✨</div>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-item active" data-act="goTab" data-tab="chat"><span class="nav-ico">💬</span>Чат и Арена</button>
+      <button class="nav-item" data-act="goTab" data-tab="images"><span class="nav-ico">🎨</span>Картинки<span class="nav-badge">HD</span></button>
+      <button class="nav-item" data-act="goTab" data-tab="video"><span class="nav-ico">🎬</span>Видео-студия<span class="nav-badge">3 шага</span></button>
+      <button class="nav-item" data-act="goTab" data-tab="gallery"><span class="nav-ico">🖼️</span>Мои работы<span class="nav-badge" id="galCountBadge">0</span></button>
+      <button class="nav-item" data-act="goTab" data-tab="pricing"><span class="nav-ico">💎</span>Тарифы<span class="nav-badge">-50%</span></button>
+    </nav>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-title">🎁 Ежедневный бонус</div>
+      <div class="sidebar-card-sub">Заходи каждый день и забирай до +50 ✨ бесплатно!</div>
+      <button class="btn btn-gold btn-sm btn-full" data-act="goTab" data-tab="pricing">Забрать бонус</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-xs" data-act="toggleTheme">🌓 Тема</button>
+      <button class="btn btn-xs" data-act="toggleSound">🔊 <span id="sideSoundLabel">Вкл</span></button>
+      <button class="btn btn-xs" data-act="openSettings">⚙️ API</button>
+      <button class="btn btn-xs" data-act="installPWA">📲 PWA</button>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-xs btn-icon only-mobile" style="width:32px;height:32px;" data-act="openDrawer" aria-label="Меню">☰</button>
+        <div class="mobile-brand" data-act="goTab" data-tab="chat">
+          <div class="brand-logo">N</div>
+          <span>NEXUS AI</span>
+        </div>
+        <button class="btn btn-xs hide-mobile" data-act="openCmd" title="Быстрый поиск (Ctrl+K)">🔍 Поиск <span style="opacity:.6;font-size:11px;">⌘K</span></button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-xs hide-mobile" data-act="toggleDevice" id="deviceBtn">💻 ПК</button>
+        <button class="chip-status" data-act="goTab" data-tab="pricing" title="Тариф и баланс">
+          <span id="planPill" class="plan-pill plan-free">FREE</span>
+          <span>✨ <span id="creditsVal">25</span></span>
+        </button>
+        <button class="avatar-btn" data-act="openAuth" id="authBtn">
+          <span class="avatar-circle" id="authAvatar">👤</span>
+          <span id="authLabel">Войти</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ==================== 1. CHAT SECTION ==================== -->
+      <section id="sec-chat" class="section active">
+        <div class="chat-shell">
+          <!-- Compact Single-Row Chat Controls -->
+          <div class="chat-topbar">
+            <select id="modelSelect" class="select" aria-label="Выбор модели">
+              <option value="gemini-flash">✨ Gemini 2.5 Flash</option>
+              <option value="gpt-4o-mini">⚡ GPT-4o Mini (FREE)</option>
+              <option value="llama-3">🦙 Llama 3.3 (FREE)</option>
+              <option value="claude-3.7">🔒 Claude 3.7 (PRO)</option>
+              <option value="gpt-4.1">🔒 GPT-4.1 (PRO)</option>
+              <option value="deepseek-r1">🔒 DeepSeek R1 (ULTRA)</option>
+              <option value="gemini-2.5-pro">🔒 Gemini 2.5 Pro (ULTRA)</option>
+            </select>
+            <button class="btn btn-xs" id="roleMenuBtn" data-act="openRolePicker">🎭 Роль: <span id="roleShortLabel">Универсал</span> ▾</button>
+            <button class="btn btn-xs" data-act="openPrompts">📚 Промпты</button>
+            <button class="btn btn-xs" data-act="toggleArena">⚔️ Арена</button>
+            <button class="btn btn-xs" data-act="openHistory">🕘 История</button>
+            <button class="btn btn-xs btn-primary" data-act="newChat">＋ Новый</button>
+          </div>
+
+          <!-- AI Arena -->
+          <div id="arenaBox" class="arena-box card" style="padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:13.5px;">⚔️ AI Арена — сравни FREE и ULTRA</strong>
+              <button class="btn btn-xs" data-act="toggleArena">Скрыть</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input id="arenaPrompt" class="input" placeholder="Например: Придумай 3 вирусные идеи для Shorts...">
+              <button class="btn btn-primary btn-sm" data-act="runArena">⚔️ Старт</button>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="arena-col">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+                  <strong>⚡ GPT-4o Mini <span class="plan-pill plan-free">FREE</span></strong>
+                  <span id="arenaTimeFree" style="font-size:11px;color:var(--text-dim);">—</span>
+                </div>
+                <div id="arenaOutFree" class="arena-out" style="color:var(--text-muted);">Ответ базовой модели...</div>
+                <button class="btn btn-xs" data-act="voteArena" data-side="free">👍 Лучше FREE</button>
+              </div>
+              <div class="arena-col ultra">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+                  <strong>👑 Flagship <span class="plan-pill plan-ultra">ULTRA</span></strong>
+                  <span id="arenaTimeUltra" style="font-size:11px;color:var(--text-dim);">—</span>
+                </div>
+                <div id="arenaOutUltra" class="arena-out" style="color:var(--text-muted);">Экспертный ответ флагмана...</div>
+                <button class="btn btn-xs btn-gold" data-act="voteArena" data-side="ultra">🏆 Лучше ULTRA</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Messages Stage -->
+          <div class="chat-stage-wrap">
+            <div id="chatBox" class="chat-box">
+              <div class="chat-welcome" id="chatStarters">
+                <div class="chat-welcome-head">
+                  <h2>👋 Привет! Чем помочь?</h2>
+                  <p>Напиши вопрос, вставь скриншот (Ctrl+V), прикрепи файл или выбери идею</p>
+                </div>
+                <div class="starter-grid">
+                  <button class="starter-card" data-act="useStarter" data-prompt="Напиши цепляющий сценарий на 30 секунд для Reels/Shorts с сильным хуком на первые 3 секунды">
+                    <div class="starter-ico">🎬</div>
+                    <div class="starter-title">Сценарий Reels / Shorts</div>
+                    <div class="starter-desc">Хук на 3 секунды, текст и призыв к действию</div>
+                  </button>
+                  <button class="starter-card" data-act="useStarter" data-prompt="Напиши продающую карточку товара для Ozon/WB: заголовок, 5 выгод и SEO-ключи">
+                    <div class="starter-ico">🛍️</div>
+                    <div class="starter-title">Карточка Ozon / WB</div>
+                    <div class="starter-desc">Выгоды и ключевые слова для продаж</div>
+                  </button>
+                  <button class="starter-card" data-act="useStarter" data-prompt="Помоги написать чистый адаптивный HTML/JS код и объясни простыми словами">
+                    <div class="starter-ico">💻</div>
+                    <div class="starter-title">Помощь с кодом</div>
+                    <div class="starter-desc">HTML/JS, Python и понятные примеры</div>
+                  </button>
+                  <button class="starter-card" data-act="useStarter" data-prompt="Составь чёткий пошаговый план запуска онлайн-проекта на 14 дней">
+                    <div class="starter-ico">🚀</div>
+                    <div class="starter-title">План запуска проекта</div>
+                    <div class="starter-desc">Пошаговая стратегия без воды</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button id="scrollDownBtn" class="btn btn-xs btn-primary scroll-down-btn" data-act="scrollChatBottom">↓ Вниз</button>
+          </div>
+
+          <!-- Chat Composer -->
+          <div class="chat-composer">
+            <div id="attachPreview" class="attach-preview">
+              <span id="attachIcon">📎</span>
+              <span id="attachName" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+              <button class="btn btn-xs btn-ghost" data-act="clearAttach">✕</button>
+            </div>
+            <div class="composer-row">
+              <textarea id="chatInput" class="composer-input" rows="1" placeholder="Напиши сообщение..."></textarea>
+              <button class="btn btn-danger btn-icon" id="stopGenBtn" data-act="stopGeneration" style="display:none;" title="Остановить">⏹</button>
+              <button class="btn btn-primary btn-icon" id="sendBtn" data-act="sendChat" title="Отправить">➤</button>
+            </div>
+            <div class="composer-tools">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <input type="file" id="photoFileInput" accept="image/*" hidden>
+                <input type="file" id="docFileInput" accept=".txt,.csv,.json,.md,.js,.html,.css,.py,.pdf" hidden>
+                <button class="btn btn-xs" data-act="pickPhoto" title="Загрузить фото">📷</button>
+                <button class="btn btn-xs" data-act="pickDoc" title="Загрузить файл">📎</button>
+                <button class="btn btn-xs" id="voiceBtn" data-act="toggleVoice" title="Голосовой ввод">🎙️</button>
+                <button class="btn btn-xs" data-act="enhanceChatPrompt">✨ Улучшить</button>
+              </div>
+              <span style="font-size:11px;color:var(--text-dim);">1 ✨ / запрос</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. IMAGES SECTION ==================== -->
+      <section id="sec-images" class="section">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">🎨 Генератор картинок</h1>
+            <p class="section-sub">Опиши идею на русском — ИИ переведёт промпт, уберёт водяной знак и создаст чёткое изображение</p>
+          </div>
+          <div class="chip-status" style="cursor:default;">🖼️ Лимит FREE: <span id="imgLimitLabel">0 / 1</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="field-label">
+              <span>✍️ Описание картинки</span>
+              <span id="imgCharCount">0 / 2000</span>
+            </div>
+            <textarea id="imgPrompt" class="textarea" maxlength="2000" placeholder="Например: Космический кот в неоновом шлеме на фоне звёздного города, стиль кино, 8k..."></textarea>
+
+            <div class="scroll-pills" style="margin:10px 0 12px;">
+              <button class="role-pill" data-act="fillImgIdea" data-idea="Футуристический спорткар на мокрой ночной улице Токио, яркие огни, фотореализм, 8k">🏎️ Спорткар</button>
+              <button class="role-pill" data-act="fillImgIdea" data-idea="Милый 3D персонаж в стиле Pixar, уютная студия, мягкий свет, 8k">🧸 3D Герой</button>
+              <button class="role-pill" data-act="fillImgIdea" data-idea="Яркая обложка для YouTube: золотой смартфон с неоновыми молниями, контраст">🔥 Обложка</button>
+              <button class="role-pill" data-act="fillImgIdea" data-idea="Минималистичный логотип премиум-бренда в стиле Apple, чистый фон, вектор">💎 Логотип</button>
+              <button class="role-pill" data-act="fillImgIdea" data-idea="Премиальная студийная предметная съёмка флакона духов на чёрном мраморе, золотой свет">🧴 Предметка</button>
+            </div>
+
+            <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+              <div style="min-width:0;">
+                <div class="field-label"><span>🎭 Стиль</span></div>
+                <select id="imgStyle" class="select">
+                  <option value="photorealistic, ultra detailed, 8k">📸 Фотореализм</option>
+                  <option value="cinematic lighting, dramatic movie still">🎬 Кинокадр</option>
+                  <option value="3d render, pixar style, octane render">🧸 3D Анимация</option>
+                  <option value="anime art style, vibrant colors, masterpiece">🌸 Аниме и Арт</option>
+                  <option value="minimalist vector logo, clean design">✒️ Логотип / Иконка</option>
+                  <option value="cyberpunk neon aesthetic, glowing lights">🌆 Неон / Киберпанк</option>
+                </select>
+              </div>
+              <div style="min-width:0;">
+                <div class="field-label"><span>📐 Формат</span></div>
+                <select id="imgRatio" class="select">
+                  <option value="1:1">1:1 Квадрат (FREE)</option>
+                  <option value="16:9">16:9 YouTube (PRO+)</option>
+                  <option value="9:16">9:16 Shorts (PRO+)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="switch-row" data-act="toggleAutoTrans" style="margin-bottom:10px;">
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;">🌐 Автоперевод промпта (EN)</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Точнее понимает русский текст</div>
+              </div>
+              <div id="autoTransPill" class="toggle-pill on"></div>
+            </div>
+
+            <div class="switch-row ultra-row" data-act="toggleUnlimited" style="margin-bottom:12px;">
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;">🔓 Режим без ограничений <span class="plan-pill plan-ultra">ULTRA</span></div>
+                <div style="font-size:11.5px;color:var(--text-muted);">Flux HD, Flux Реализм и Аниме без лимитов</div>
+              </div>
+              <div id="unlimitedPill" class="toggle-pill"></div>
+            </div>
+
+            <div id="unlimitedModelWrap" style="display:none;margin-bottom:12px;">
+              <div class="field-label"><span>👑 Модель ULTRA (Без ограничений)</span></div>
+              <select id="unlimitedModel" class="select">
+                <option value="flux">👑 Flux HD — Без ограничений</option>
+                <option value="flux-realism">📸 Flux Реализм — Без ограничений</option>
+                <option value="flux-anime">🌸 Аниме и Арт — Без ограничений</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary btn-full" id="genImgBtn" data-act="generateImage">✨ Создать картинку</button>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;">
+            <div class="field-label">
+              <span>🖼️ Результат</span>
+              <span style="font-size:11.5px;">Без водяного знака</span>
+            </div>
+            <div id="imgStage" class="img-preview-stage" style="flex:1;">
+              <div style="font-size:40px;">🎨</div>
+              <div style="font-weight:700;font-size:15px;">Здесь появится твоя картинка</div>
+              <div style="font-size:13px;color:var(--text-muted);max-width:280px;">Опиши идею или нажми на готовый чипс и запусти генерацию</div>
+            </div>
+            <div id="imgActions" style="display:none;gap:7px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-primary btn-sm" data-act="downloadCurrentImg">⬇️ Скачать</button>
+              <button class="btn btn-sm" data-act="openCoverEditor">🎨 Обложка</button>
+              <button class="btn btn-sm" data-act="openShareCard">📤 Карточка</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. VIDEO STUDIO ==================== -->
+      <section id="sec-video" class="section">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">🎬 Видео-студия в 3 шага</h1>
+            <p class="section-sub">Проверь видео, возьми кадр в редактор обложки и сгенерируй заголовки, хук и SEO</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="step-badge">ШАГ 1 из 3 • РОЛИК И КАДР</div>
+            <h3 style="margin:0 0 8px;font-size:16.5px;">📹 Загрузи видео</h3>
+            <input type="file" id="videoFileInput" accept="video/*" hidden>
+            <div class="video-drop" id="videoDropZone" data-act="pickVideo">
+              <div style="font-size:32px;margin-bottom:5px;">🎬</div>
+              <div style="font-weight:700;font-size:14px;">Нажми или перетащи видео сюда</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">MP4, MOV, WebM — обрабатывается локально</div>
+            </div>
+            <video id="studioVideo" class="video-player" controls playsinline></video>
+            <div id="videoInfoBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border);font-size:12.5px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button class="btn btn-sm btn-primary" id="grabFrameBtn" data-act="grabVideoFrame" style="display:none;">📸 Взять кадр для обложки</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="step-badge">ШАГ 2 из 3 • ИИ-УПАКОВКА</div>
+            <h3 style="margin:0 0 8px;font-size:16.5px;">✨ Заголовки, хук и SEO</h3>
+            <textarea id="videoTopic" class="textarea" style="min-height:74px;" placeholder="О чём видео? Например: Топ-5 нейросетей, которые экономят 3 часа в день..."></textarea>
+            <div class="grid-2" style="gap:8px;margin-top:9px;">
+              <select id="videoPlatform" class="select">
+                <option value="YouTube Shorts / Reels / TikTok">📱 Shorts / Reels / TikTok</option>
+                <option value="YouTube (горизонтальное видео)">▶️ YouTube (полное)</option>
+                <option value="VK Клипы / VK Видео">💙 VK Клипы / Видео</option>
+              </select>
+              <select id="videoTone" class="select">
+                <option value="динамичный и вирусный">🔥 Вирусный</option>
+                <option value="экспертный и понятный">🧠 Экспертный</option>
+                <option value="дружелюбный с юмором">😄 Лёгкий</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-full" id="genVideoPackBtn" data-act="genVideoPack" style="margin-top:9px;">🚀 Сгенерировать упаковку</button>
+            <textarea id="videoPackOut" class="textarea" style="margin-top:10px;min-height:150px;" placeholder="Здесь появятся 5 заголовков, хук на 3 сек, SEO-описание и хештеги..."></textarea>
+            <div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;">
+              <button class="btn btn-xs" data-act="copyVideoPack">📋 Копировать</button>
+              <button class="btn btn-xs" data-act="exportVideoTxt">⬇️ Скачать .TXT</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="step-badge">ШАГ 3 из 3 • ПУБЛИКАЦИЯ</div>
+          <div class="grid-2">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3 style="margin:0;font-size:16px;">✅ Чек-лист</h3>
+                <strong id="checkProgLabel" style="font-size:13px;color:var(--green);">0 / 4</strong>
+              </div>
+              <div class="progress-track"><div id="checkProgFill" class="progress-fill"></div></div>
+              <div class="checklist-item" data-act="toggleCheck"><span>⬜</span> Первые 3 секунды цепляют внимание (хук)</div>
+              <div class="checklist-item" data-act="toggleCheck"><span>⬜</span> Готова яркая обложка с заголовком</div>
+              <div class="checklist-item" data-act="toggleCheck"><span>⬜</span> Добавлены SEO-описание и хештеги</div>
+              <div class="checklist-item" data-act="toggleCheck"><span>⬜</span> Проверен звук, субтитры и формат кадра</div>
+            </div>
+            <div>
+              <h3 style="margin:0 0 8px;font-size:16px;">🚀 Перейти к загрузке</h3>
+              <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px;">Открой студию площадки и вставь готовый текст и обложку:</p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <a class="btn btn-sm" href="https://studio.youtube.com/" target="_blank" rel="noopener">▶️ YouTube Studio</a>
+                <a class="btn btn-sm" href="https://www.tiktok.com/upload" target="_blank" rel="noopener">🎵 TikTok Upload</a>
+                <a class="btn btn-sm" href="https://vk.com/video" target="_blank" rel="noopener">💙 VK Видео / Клипы</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. GALLERY SECTION ==================== -->
+      <section id="sec-gallery" class="section">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">🖼️ Мои работы</h1>
+            <p class="section-sub">Все сгенерированные картинки и сохранённые обложки</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="role-pill active" data-act="filterGallery" data-filter="all">Все</button>
+            <button class="role-pill" data-act="filterGallery" data-filter="image">🎨 Картинки</button>
+            <button class="role-pill" data-act="filterGallery" data-filter="cover">📐 Обложки</button>
+            <button class="btn btn-xs" data-act="clearGallery">🗑️ Очистить</button>
+          </div>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
+
+      <!-- ==================== 5. PRICING & LEGAL ==================== -->
+      <section id="sec-pricing" class="section">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">💎 Тарифы и бонусы</h1>
+            <p class="section-sub">Прозрачные цены в рублях, моментальный доступ после оплаты и скидки -50%</p>
+          </div>
+          <div class="chip-status" style="cursor:default;">Тариф: <strong id="pricingCurrentPlan">FREE</strong></div>
+        </div>
+
+        <!-- Promo -->
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="font-weight:800;font-size:15.5px;">🎟️ Промокод</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">Попробуй <code>NEXUS2026</code>, <code>START50</code>, <code>DEMO</code> или <code>VIP10</code> (-10%)</div>
+            </div>
+            <div style="display:flex;gap:8px;flex:1;min-width:220px;max-width:400px;">
+              <input id="promoInput" class="input" placeholder="Введи промокод...">
+              <button class="btn btn-primary btn-sm" data-act="applyPromo">Применить</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cards -->
+        <div class="grid-3">
+          <div class="price-card">
+            <div>
+              <span class="plan-pill plan-free">БАЗОВЫЙ</span>
+              <h3 style="margin:8px 0 3px;font-size:20px;">FREE</h3>
+              <div style="color:var(--text-muted);font-size:12.5px;">Для знакомства с сервисом</div>
+            </div>
+            <div><span class="price-now">0 ₽</span> <span class="price-period">/ навсегда</span></div>
+            <ul class="feat-list">
+              <li>✅ 25 ✨ кредитов на старте</li>
+              <li>✅ 3 быстрые ИИ-модели в чате</li>
+              <li>✅ 1 генерация картинки (1:1)</li>
+              <li>✅ Видео-студия и Редактор обложек</li>
+              <li>✅ Ежедневный бонус и промокоды</li>
+            </ul>
+            <button class="btn btn-full" disabled>Базовый доступ</button>
+          </div>
+
+          <div class="price-card popular">
+            <div class="discount-ribbon">-50% 🔥</div>
+            <div>
+              <span class="plan-pill plan-pro">ПОПУЛЯРНЫЙ</span>
+              <h3 style="margin:8px 0 3px;font-size:20px;">PRO</h3>
+              <div style="color:var(--text-muted);font-size:12.5px;">Для учёбы, работы и контента</div>
+            </div>
+            <div>
+              <span class="price-old">990 ₽</span>
+              <span class="price-now" id="proPriceVal">490 ₽</span>
+              <span class="price-period">/ 30 дней</span>
+            </div>
+            <ul class="feat-list">
+              <li>✅ 300 ✨ кредитов на 30 дней</li>
+              <li>✅ Модели <strong>Claude 3.7</strong> и <strong>GPT-4.1</strong></li>
+              <li>✅ Картинки HD в форматах 16:9 и 9:16</li>
+              <li>✅ Анализ фото (Vision) и файлов</li>
+              <li>✅ Приоритетная скорость ответа</li>
+            </ul>
+            <button class="btn btn-blue btn-full" data-act="openCheckout" data-plan="PRO">🚀 Подключить PRO</button>
+          </div>
+
+          <div class="price-card ultra">
+            <div class="discount-ribbon">ХИТ -50% 👑</div>
+            <div>
+              <span class="plan-pill plan-ultra">МАКСИМУМ</span>
+              <h3 style="margin:8px 0 3px;font-size:20px;">ULTRA</h3>
+              <div style="color:var(--text-muted);font-size:12.5px;">Безлимит и все флагманы</div>
+            </div>
+            <div>
+              <span class="price-old">1 990 ₽</span>
+              <span class="price-now" id="ultraPriceVal">990 ₽</span>
+              <span class="price-period">/ 30 дней</span>
+            </div>
+            <ul class="feat-list">
+              <li>✅ <strong>Безлимит ✨</strong> на чат и инструменты</li>
+              <li>✅ Флагманы <strong>DeepSeek R1</strong> и <strong>Gemini 2.5 Pro</strong></li>
+              <li>✅ <strong>🔓 Режим без ограничений</strong> (Flux HD / Реализм / Арт)</li>
+              <li>✅ Полный доступ к <strong>⚔️ AI Арене</strong></li>
+              <li>✅ Максимальное качество обложек</li>
+            </ul>
+            <button class="btn btn-gold btn-full" data-act="openCheckout" data-plan="ULTRA">👑 Подключить ULTRA</button>
+          </div>
+        </div>
+
+        <!-- 7-day Bonus + Ref -->
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0;font-size:16.5px;">🎁 7-дневный бонус</h3>
+                <div style="font-size:12.5px;color:var(--text-muted);">Заходи каждый день за бесплатными ✨</div>
+              </div>
+              <button class="btn btn-gold btn-sm" id="claimBonusBtn" data-act="claimDailyBonus">Забрать</button>
+            </div>
+            <div id="bonusGrid" class="bonus-grid"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-size:16.5px;">🤝 Пригласи друга (+40 ✨)</h3>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">Отправь свою ссылку другу — вы оба получите бонусные кредиты.</p>
+            <div style="display:flex;gap:8px;">
+              <input id="refLinkInput" class="input" readonly>
+              <button class="btn btn-primary btn-sm" data-act="copyRef">Копировать</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ Accordion -->
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin:0 0 12px;font-size:16.5px;">❓ Частые вопросы</h3>
+          <div class="faq-item">
+            <button class="faq-q" data-act="toggleFaq"><span>Как быстро открывается доступ после оплаты?</span><span>▾</span></button>
+            <div class="faq-a">Доступ к выбранному тарифу PRO или ULTRA активируется автоматически сразу после подтверждения платежа на 30 календарных дней, а электронный чек НПД приходит на указанный email.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" data-act="toggleFaq"><span>Нужен ли VPN для работы сервиса?</span><span>▾</span></button>
+            <div class="faq-a">Нет, сервис спроектирован для стабильной работы напрямую через браузер на компьютере и смартфоне без сторонних программ.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" data-act="toggleFaq"><span>Как оформить возврат, если передумал?</span><span>▾</span></button>
+            <div class="faq-a">Если услуга не была использована или возникла техническая проблема, напишите на alidzatdoev3134@gmail.com в течение 14 дней — возврат осуществляется тем же способом оплаты.</div>
+          </div>
+        </div>
+
+        <!-- Merchant Details for Moderation -->
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin:0 0 10px;font-size:16.5px;">📋 Реквизиты и документы</h3>
+          <div class="grid-2" style="font-size:13px;color:var(--text-muted);">
+            <div>
+              <div><strong>Исполнитель:</strong> Джатдоев Али Пилялович</div>
+              <div><strong>Статус:</strong> Самозанятый (плательщик НПД)</div>
+              <div><strong>ИНН:</strong> 091602408325</div>
+              <div><strong>Поддержка:</strong> <a href="mailto:alidzatdoev3134@gmail.com" style="color:#A5B4FC;">alidzatdoev3134@gmail.com</a></div>
+            </div>
+            <div>
+              <div><strong>Услуга:</strong> Онлайн-доступ к ИИ-платформе NEXUS AI ULTRA (электронная доставка моментально после оплаты).</div>
+              <div class="legal-links">
+                <button class="legal-link" data-act="openLegal" data-doc="offer">Публичная оферта</button>
+                <button class="legal-link" data-act="openLegal" data-doc="privacy">Политика конфиденциальности</button>
+                <button class="legal-link" data-act="openLegal" data-doc="refund">Условия оплаты и возврата</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Global Legal Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <strong style="color:var(--text);">NEXUS AI ULTRA</strong> — онлайн-сервис ИИ-инструментов.<br>
+          Исполнитель: <strong>Джатдоев Али Пилялович</strong> • Самозанятый (НПД) • ИНН: <strong>091602408325</strong> • Почта: <strong>alidzatdoev3134@gmail.com</strong>
+        </div>
+        <div>
+          <div class="legal-links" style="margin-top:0;">
+            <button class="legal-link" data-act="openLegal" data-doc="offer">Публичная оферта</button>
+            <button class="legal-link" data-act="openLegal" data-doc="privacy">Конфиденциальность</button>
+            <button class="legal-link" data-act="openLegal" data-doc="refund">Оплата и возврат</button>
+          </div>
+          <div style="margin-top:5px;opacity:.75;">© 2026 NEXUS AI ULTRA • Оплата Мир, Visa, Mastercard, СБП.</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav" aria-label="Навигация">
+  <button class="bnav-btn active" data-act="goTab" data-tab="chat"><span class="ico">💬</span><span>Чат</span></button>
+  <button class="bnav-btn" data-act="goTab" data-tab="images"><span class="ico">🎨</span><span>Картинки</span></button>
+  <button class="bnav-btn" data-act="goTab" data-tab="video"><span class="ico">🎬</span><span>Видео</span></button>
+  <button class="bnav-btn" data-act="goTab" data-tab="gallery"><span class="ico">🖼️</span><span>Работы</span></button>
+  <button class="bnav-btn" data-act="goTab" data-tab="pricing"><span class="ico">💎</span><span>Тарифы</span></button>
+</nav>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Role Picker Modal -->
+<div id="roleModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 12px;font-size:19px;">🎭 Выбери роль ассистента</h2>
+    <div style="display:flex;flex-direction:column;gap:7px;">
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="selectRole" data-role="general">✨ Универсальный помощник</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="selectRole" data-role="coder">💻 Программист (HTML / JS / Python)</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="selectRole" data-role="marketer">📈 Маркетолог (Ozon / WB / Реклама)</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="selectRole" data-role="reels">🎬 Сценарист Reels / Shorts / TikTok</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="selectRole" data-role="tutor">🎓 Репетитор (простые объяснения)</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="selectRole" data-role="editor">✍️ Редактор текста</button>
+      <button class="btn btn-sm btn-primary btn-full" data-act="openCustomAgent">＋ Создать своего агента</button>
+    </div>
+  </div>
+</div>
+
+<!-- Prompt Library Modal (12 Prompts) -->
+<div id="promptsModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card wide">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 10px;font-size:19px;">📚 Библиотека готовых промптов</h2>
+    <div class="scroll-pills" style="margin-bottom:10px;">
+      <button class="role-pill active" data-act="filterPrompts" data-cat="all">Все (12)</button>
+      <button class="role-pill" data-act="filterPrompts" data-cat="market">🛍️ Маркетплейсы</button>
+      <button class="role-pill" data-act="filterPrompts" data-cat="content">🎬 Контент</button>
+      <button class="role-pill" data-act="filterPrompts" data-cat="code">💻 Код</button>
+      <button class="role-pill" data-act="filterPrompts" data-cat="work">🎓 Работа и учёба</button>
+    </div>
+    <div id="promptsGrid" class="grid-2" style="gap:10px;"></div>
+  </div>
+</div>
+
+<!-- Auth Modal -->
+<div id="authModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card auth-dark">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <div id="authLoggedInBox" style="display:none;text-align:center;">
+      <div class="avatar-circle" id="profileBigAvatar" style="width:64px;height:64px;font-size:24px;margin:0 auto 10px;">👤</div>
+      <h2 class="auth-title" id="profileName">Пользователь</h2>
+      <p class="auth-sub" id="profileEmail">user@example.com</p>
+      <div style="display:flex;justify-content:center;gap:10px;margin-bottom:16px;">
+        <span class="plan-pill plan-free" id="profilePlanBadge">FREE</span>
+        <span>✨ <strong id="profileCredits">25</strong></span>
+      </div>
+      <button class="btn btn-danger btn-full" data-act="logout">Выйти из аккаунта</button>
+    </div>
+    <div id="authFormBox">
+      <h2 class="auth-title" id="authModeTitle">Создать аккаунт</h2>
+      <p class="auth-sub">Регистрация бесплатна. Бонус +50 ✨ за вход через Google.</p>
+      <div class="field-label" style="color:#CBD5E1;"><span>Email</span></div>
+      <div class="auth-input-wrap"><input id="authEmail" type="email" class="auth-input" placeholder="your@email.com"></div>
+      <div class="field-label" style="color:#CBD5E1;"><span>Пароль</span></div>
+      <div class="auth-input-wrap">
+        <input id="authPass" type="password" class="auth-input" placeholder="••••••••">
+        <button type="button" class="eye-btn" data-act="togglePassVis" data-target="authPass">👁️</button>
+      </div>
+      <div id="authPass2Wrap">
+        <div class="field-label" style="color:#CBD5E1;"><span>Повторите пароль</span></div>
+        <div class="auth-input-wrap">
+          <input id="authPass2" type="password" class="auth-input" placeholder="••••••••">
+          <button type="button" class="eye-btn" data-act="togglePassVis" data-target="authPass2">👁️</button>
+        </div>
+      </div>
+      <button class="btn btn-blue btn-full" id="authSubmitBtn" data-act="submitAuth" style="padding:12px;">Зарегистрироваться</button>
+      <div class="auth-divider">или продолжить через</div>
+      <div class="social-row">
+        <button type="button" class="google-pill" data-act="googleLogin">
+          <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Google
+        </button>
+        <button type="button" class="tg-pill" data-act="telegramLogin">✈️ Telegram</button>
+      </div>
+      <div class="auth-divider" id="authSwitchText">Уже есть аккаунт?</div>
+      <button type="button" class="btn btn-full" id="authSwitchBtn" data-act="switchAuthMode" style="background:rgba(255,255,255,0.08);color:#fff;">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 6px;font-size:20px;">💳 Оформление тарифа <span id="chkPlanName">PRO</span></h2>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);">Доступ открывается автоматически сразу после подтверждения оплаты.</p>
+    <div style="padding:13px;border-radius:14px;background:rgba(99,102,241,0.14);border:1px solid rgba(99,102,241,0.3);margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px;">
+        <span>Подписка на 30 дней:</span>
+        <strong id="chkPlanPrice" style="font-size:18px;">490 ₽</strong>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);">Исполнитель: Джатдоев Али Пилялович (Самозанятый, ИНН 091602408325)</div>
+    </div>
+    <div class="field-label"><span>Email для чека НПД</span></div>
+    <input id="chkEmail" type="email" class="input" placeholder="your@email.com" style="margin-bottom:10px;">
+    <div class="field-label"><span>Способ оплаты</span></div>
+    <select id="chkMethod" class="select" style="margin-bottom:11px;">
+      <option value="sbp">⚡ СБП (Система быстрых платежей)</option>
+      <option value="card">💳 Банковская карта (Мир / Visa / Mastercard)</option>
+      <option value="yoomoney">🟣 ЮMoney</option>
+    </select>
+    <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text-muted);margin-bottom:14px;cursor:pointer;">
+      <input type="checkbox" id="chkAgree" checked style="margin-top:3px;">
+      <span>Я согласен с <button type="button" class="legal-link" data-act="openLegal" data-doc="offer">Публичной офертой</button> и <button type="button" class="legal-link" data-act="openLegal" data-doc="refund">Условиями возврата</button></span>
+    </label>
+    <button class="btn btn-primary btn-full" data-act="proceedPayment">Перейти к оплате</button>
+  </div>
+</div>
+
+<!-- Legal Docs Modal -->
+<div id="legalModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card wide">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 id="legalTitle" style="margin:0 0 10px;font-size:19px;">Документ</h2>
+    <div id="legalBody" style="font-size:13.5px;line-height:1.65;color:var(--text-muted);"></div>
+  </div>
+</div>
+
+<!-- Expanded Cover Editor Modal -->
+<div id="editorModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card wide">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 12px;font-size:19px;">🎨 Редактор обложки</h2>
+    <div class="grid-2">
+      <div><canvas id="editorCanvas" width="800" height="800"></canvas></div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="grid-2" style="gap:8px;">
+          <div>
+            <div class="field-label"><span>📐 Формат</span></div>
+            <select id="edRatio" class="select">
+              <option value="1:1">1:1 Квадрат</option>
+              <option value="9:16">9:16 Shorts</option>
+              <option value="16:9">16:9 YouTube</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label"><span>📍 Позиция текста</span></div>
+            <select id="edPos" class="select">
+              <option value="bottom">Снизу</option>
+              <option value="center">По центру</option>
+              <option value="top">Сверху</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:8px;">
+          <div>
+            <div class="field-label"><span>🎨 Фильтр</span></div>
+            <select id="edFilter" class="select">
+              <option value="none">Без фильтра</option>
+              <option value="contrast(1.18) saturate(1.28)">🔥 Сочный</option>
+              <option value="brightness(1.08) contrast(1.1) sepia(0.18)">☀️ Кино</option>
+              <option value="contrast(1.24) saturate(0.85) hue-rotate(-10deg)">❄️ Неон</option>
+              <option value="grayscale(1) contrast(1.25)">🖤 Ч/Б</option>
+              <option value="saturate(1.5) brightness(1.06)">🌈 Поп-арт</option>
+            </select>
+          </div>
+          <div>
+            <div class="field-label"><span>🖍️ Цвет текста</span></div>
+            <select id="edColor" class="select">
+              <option value="#FFFFFF">⬜ Белый</option>
+              <option value="#FDE047">🟨 Жёлтый хит</option>
+              <option value="#38BDF8">🟦 Неон голубой</option>
+              <option value="#F472B6">🟪 Яркий розовый</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div class="field-label"><span>✍️ Заголовок</span></div>
+          <input id="edTitle" class="input" placeholder="Например: ТОП-5 ИИ 2026!">
+        </div>
+        <div>
+          <div class="field-label"><span>💬 Подзаголовок</span></div>
+          <input id="edSubtitle" class="input" placeholder="Например: Сэкономит 3 часа в день">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="edVignette" checked> Виньетка (затемнение краёв)
+        </label>
+        <div style="display:flex;gap:8px;margin-top:auto;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" data-act="saveEditedCover">💾 В работы</button>
+          <button class="btn btn-sm" data-act="downloadEditedCover">⬇️ Скачать PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Share Card Modal -->
+<div id="shareModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 10px;font-size:18px;">📤 Карточка для соцсетей 4:5</h2>
+    <canvas id="shareCanvas" width="800" height="1000"></canvas>
+    <button class="btn btn-primary btn-full" style="margin-top:10px;" data-act="downloadShareCard">⬇️ Скачать карточку</button>
+  </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div id="lightboxModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card wide" style="text-align:center;">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <img id="lightboxImg" src="" alt="" style="max-width:100%;max-height:76dvh;border-radius:14px;">
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 6px;font-size:19px;">⚙️ Настройки подключений</h2>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;">Настройки сохраняются локально в браузере.</p>
+
+    <div class="field-label">
+      <span>☁️ Cloudflare Worker URL (облако 0 ₽)</span>
+      <span id="workerStatusBadge" style="font-size:11px;color:var(--text-dim);">Не проверено</span>
+    </div>
+    <input id="setWorkerUrl" class="input" placeholder="https://nexus-ai.your-name.workers.dev" style="margin-bottom:9px;">
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" class="btn btn-sm" style="flex:1;" data-act="testWorker">🔌 Проверить связь</button>
+      <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-act="saveSettings">💾 Сохранить</button>
+    </div>
+
+    <div class="field-label"><span>🔑 Google OAuth Client ID</span></div>
+    <input id="setGoogleId" class="input" placeholder="123456789-xxxx.apps.googleusercontent.com" style="margin-bottom:6px;">
+    <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:12px;">
+      Redirect URI: <code id="redirectUriBox" style="word-break:break-all;"></code>
+      <button type="button" class="legal-link" style="margin-left:5px;" data-act="copyRedirectUri">Копировать</button>
+    </div>
+
+    <div class="field-label"><span>✨ Gemini API Key (необязательно)</span></div>
+    <input id="setGeminiKey" type="password" class="input" placeholder="AIza..." style="margin-bottom:6px;">
+  </div>
+</div>
+
+<!-- Custom Agent Modal -->
+<div id="agentModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 10px;font-size:19px;">🤖 Свой ИИ-агент</h2>
+    <div class="field-label"><span>Название роли</span></div>
+    <input id="agentName" class="input" placeholder="Например: Юрист / Тренер" style="margin-bottom:10px;">
+    <div class="field-label"><span>Инструкция</span></div>
+    <textarea id="agentPrompt" class="textarea" placeholder="Отвечай чётко, по пунктам, с примерами..."></textarea>
+    <button class="btn btn-primary btn-full" style="margin-top:12px;" data-act="saveCustomAgent">✅ Активировать</button>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div id="historyModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 10px;font-size:19px;">🕘 История чатов</h2>
+    <input id="historySearch" class="input" placeholder="Поиск по чатам..." style="margin-bottom:10px;">
+    <div id="historyList" style="display:flex;flex-direction:column;gap:7px;max-height:52dvh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- Command Palette Modal -->
+<div id="cmdModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h3 style="margin:0 0 10px;">🔍 Быстрый переход</h3>
+    <input id="cmdSearch" class="input" placeholder="Поиск команды..." style="margin-bottom:10px;">
+    <div id="cmdList" style="display:flex;flex-direction:column;gap:6px;">
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="goTab" data-tab="chat">💬 Чат с ИИ</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="goTab" data-tab="images">🎨 Генератор картинок</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="goTab" data-tab="video">🎬 Видео-студия</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="goTab" data-tab="gallery">🖼️ Мои работы</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="goTab" data-tab="pricing">💎 Тарифы и бонусы</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="openPrompts">📚 Библиотека промптов</button>
+      <button class="btn btn-sm btn-full" style="justify-content:flex-start;" data-act="toggleTheme">🌓 Сменить тему</button>
+    </div>
+  </div>
+</div>
+
+<!-- PWA Modal -->
+<div id="pwaModal" class="modal-backdrop" data-act="backdropClose">
+  <div class="modal-card">
+    <button class="modal-close" data-act="closeModals">✕</button>
+    <h2 style="margin:0 0 10px;font-size:19px;">📲 Установить NEXUS AI ULTRA</h2>
+    <div style="font-size:13px;line-height:1.6;color:var(--text-muted);">
+      <p><strong style="color:var(--text);">📱 Android (Chrome):</strong> нажми <strong>⋮</strong> сверху справа → <strong>«Добавить на главный экран»</strong>.</p>
+      <p><strong style="color:var(--text);">🍎 iPhone (Safari):</strong> нажми <strong>«Поделиться»</strong> → <strong>«На экран «Домой»»</strong>.</p>
+      <p><strong style="color:var(--text);">💻 ПК (Chrome / Edge):</strong> значок установки в адресной строке.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  /* ================= 1. CONFIG & STORAGE ================= */
+  const APP_CONFIG = {
+    TEST_ULTRA_MODE: false,
+    MERCHANT: {
+      name: 'Джатдоев Али Пилялович',
+      status: 'Самозанятый (НПД)',
+      inn: '091602408325',
+      email: 'alidzatdoev3134@gmail.com'
+    },
+    GOOGLE_CLIENT_ID: '130634846334-svjvm47s8men1t1svginedhmmqa2vtt9.apps.googleusercontent.com',
+    // Вставь сюда ссылку на свой Cloudflare Worker (например: 'https://nexus-ai.твой-ник.workers.dev')
+    WORKER_URL: '',
+    PRICES: { PRO: 490, ULTRA: 990 },
+    PROMOS: {
+      NEXUS2026: { type: 'credits', amount: 30, label: '+30 ✨ начислено!' },
+      START50:   { type: 'credits', amount: 50, label: '+50 ✨ стартовый бонус!' },
+      DEMO:      { type: 'credits', amount: 15, label: '+15 ✨ активировано!' },
+      VIP10:     { type: 'discount', pct: 10, label: 'Скидка -10% применена!' }
+    }
+  };
+
+  const memStore = new Map();
+  const safeStore = {
+    get(k, def = null) {
+      try {
+        const v = localStorage.getItem(k);
+        return v === null ? def : JSON.parse(v);
+      } catch {
+        return memStore.has(k) ? memStore.get(k) : def;
+      }
+    },
+    set(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); }
+      catch { memStore.set(k, v); }
+    }
+  };
+
+  /* ================= 2. SILENT SECURITY ================= */
+  const Sec = {
+    salt: 'nx2026_v6_' + (navigator.userAgent || '').slice(0, 16),
+    lastTs: 0,
+    sign(plan, credits) {
+      const raw = `${this.salt}|${plan}|${credits}`;
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    },
+    esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    },
+    rate(ms = 450) {
+      const now = Date.now();
+      if (now - this.lastTs < ms) return false;
+      this.lastTs = now;
+      return true;
+    },
+    isBot() {
+      const hp = document.getElementById('hpWebsite');
+      return hp && hp.value.trim().length > 0;
+    }
+  };
+
+  /* ================= 3. ROLES & 12-PROMPT LIBRARY ================= */
+  const ROLES = {
+    general:  { short: 'Универсал', sys: 'Ты дружелюбный и точный ИИ-ассистент NEXUS AI. Отвечай структурированно и на русском языке.' },
+    coder:    { short: 'Кодер', sys: 'Ты опытный full-stack разработчик. Давай чистый рабочий код с краткими пояснениями на русском.' },
+    marketer: { short: 'Маркетолог', sys: 'Ты сильный маркетолог и специалист по Ozon/WB. Пиши продающие тексты, выгоды и SEO-ключи без воды.' },
+    reels:    { short: 'Reels', sys: 'Ты сценарист коротких вирусных видео. Всегда начинай с сильного хука на 3 секунды, затем динамичный сценарий и CTA.' },
+    tutor:    { short: 'Репетитор', sys: 'Ты терпеливый репетитор. Объясняй сложные темы простыми словами с понятными примерами.' },
+    editor:   { short: 'Редактор', sys: 'Ты профессиональный редактор. Делай текст живым, грамотным и лаконичным.' }
+  };
+
+  const PROMPT_LIBRARY = [
+    { cat: 'market', ico: '🛍️', title: 'SEO-карточка Ozon / WB', text: 'Составь продающую карточку товара для Ozon: 3 варианта SEO-заголовка, 6 ключевых преимуществ, описание без воды и 15 поисковых запросов. Товар: ' },
+    { cat: 'market', ico: '⭐', title: 'Ответы на отзывы клиентов', text: 'Напиши 3 вежливых и продающих варианта ответа на отзыв покупателя на маркетплейсе, чтобы повысить доверие и повторные заказы. Отзыв: ' },
+    { cat: 'market', ico: '📊', title: 'Анализ конкурентов и УТП', text: 'Придумай 5 сильных отличий (УТП) и идей для инфографики товара, чтобы выделиться среди конкурентов на Ozon/WB. Ниша: ' },
+    { cat: 'content', ico: '🎬', title: 'Вирусный сценарий Reels/Shorts', text: 'Напиши сценарий короткого ролика на 30 секунд: 1) хук на первые 3 секунды, 2) основная часть с динамикой, 3) призыв к подписке/комментарию. Тема: ' },
+    { cat: 'content', ico: '🔥', title: '10 кликабельных заголовков', text: 'Придумай 10 цепляющих заголовков для YouTube и обложки, которые хочется открыть, без жёлтого кликбейта. Тема видео: ' },
+    { cat: 'content', ico: '📱', title: 'Контент-план на 7 дней', text: 'Составь контент-план на 7 дней для Telegram и Reels с темами, форматами и вовлекающими вопросами. Ниша: ' },
+    { cat: 'code', ico: '💻', title: 'Лендинг на одном HTML', text: 'Напиши современный адаптивный лендинг на чистом HTML, CSS и JS с тёмной темой и плавными анимациями для проекта: ' },
+    { cat: 'code', ico: '🐛', title: 'Найти и исправить баг', text: 'Найди ошибку в этом коде, объясни простыми словами почему она возникла и дай исправленный рабочий вариант:\n' },
+    { cat: 'code', ico: '⚡', title: 'Скрипт автоматизации Python', text: 'Напиши понятный и аккуратный скрипт на Python с комментариями, который решает задачу: ' },
+    { cat: 'work', ico: '📝', title: 'Краткий конспект текста', text: 'Сделай чёткую выжимку главного из этого текста: 5 тезисов и список конкретных действий:\n' },
+    { cat: 'work', ico: '🇬🇧', title: 'Живой перевод на английский', text: 'Переведи этот текст на естественный современный английский (как говорит носитель) и предложи 2 варианта стиля (деловой и дружеский):\n' },
+    { cat: 'work', ico: '🚀', title: 'План запуска за 14 дней', text: 'Составь реалистичный пошаговый план запуска онлайн-проекта на 14 дней с минимальным бюджетом. Идея: ' }
+  ];
+
+  /* ================= 4. STATE ================= */
+  let state = safeStore.get('nexus_state_v6', null);
+  if (!state || typeof state !== 'object') {
+    const startPlan = APP_CONFIG.TEST_ULTRA_MODE ? 'ULTRA' : 'FREE';
+    const startCredits = APP_CONFIG.TEST_ULTRA_MODE ? 999 : 25;
+    state = {
+      plan: startPlan,
+      credits: startCredits,
+      sig: Sec.sign(startPlan, startCredits),
+      imgCountFree: 0,
+      discountPct: 0,
+      usedPromos: [],
+      bonusDays: 0,
+      lastBonusDate: '',
+      theme: 'dark',
+      sound: true,
+      deviceMode: 'auto',
+      autoTrans: true,
+      unlimitedMode: false,
+      user: null,
+      settings: { googleId: APP_CONFIG.GOOGLE_CLIENT_ID, geminiKey: '', workerUrl: '' },
+      chats: [],
+      currentChatId: null,
+      gallery: []
+    };
+  } else if (!APP_CONFIG.TEST_ULTRA_MODE && state.sig && state.sig !== Sec.sign(state.plan, state.credits)) {
+    state.plan = 'FREE';
+    state.credits = Math.min(Number(state.credits) || 25, 25);
+    state.sig = Sec.sign(state.plan, state.credits);
+  }
+
+  let currentRole = 'general';
+  let customRolePrompt = '';
+  let currentAttach = null;
+  let currentImgDataUrl = '';
+  let currentImgPrompt = '';
+  let editorSrcImg = null;
+  let authMode = 'register';
+  let galleryFilter = 'all';
+  let promptCatFilter = 'all';
+  let deferredPWA = null;
+  let voiceRec = null;
+  let voiceActive = false;
+  let typingCancelled = false;
+  let isGenerating = false;
+
+  function persist() {
+    state.sig = Sec.sign(state.plan, state.credits);
+    safeStore.set('nexus_state_v6', state);
+  }
+
+  /* ================= 5. RIPPLE, SOUND, ISLAND, CONFETTI ================= */
+  let audioCtx = null;
+  function playTone(freq = 640, dur = 0.07) {
+    if (!state.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+
+  function haptic(ms = 10) {
+    if (!state.sound) return;
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+  }
+
+  // Universal Ripple wave animation on every interactive button
+  document.addEventListener('pointerdown', (e) => {
+    const target = e.target.closest('.btn, .role-pill, .nav-item, .bnav-btn, .starter-card, .chip-status, .avatar-btn, .google-pill, .tg-pill');
+    if (!target || target.disabled) return;
+    haptic(8);
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 0.9;
+    const wave = document.createElement('span');
+    wave.className = 'ripple-wave';
+    wave.style.width = size + 'px';
+    wave.style.height = size + 'px';
+    wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    target.appendChild(wave);
+    setTimeout(() => wave.remove(), 550);
+  }, { passive: true });
+
+  let islandTimer = null;
+  function showIsland(text, busy = false, ms = 3000) {
+    const el = document.getElementById('dynamicIsland');
+    const txt = document.getElementById('islandText');
+    const dot = document.getElementById('islandDot');
+    if (!el || !txt) return;
+    txt.textContent = text;
+    dot.classList.toggle('busy', busy);
+    el.classList.add('show');
+    clearTimeout(islandTimer);
+    if (!busy) islandTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function launchConfetti() {
+    try {
+      const cv = document.getElementById('confettiCanvas');
+      const ctx = cv.getContext('2d');
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+      const colors = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#06B6D4'];
+      const parts = Array.from({ length: 44 }, () => ({
+        x: cv.width / 2 + (Math.random() - 0.5) * 120,
+        y: cv.height * 0.28,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 8 - 2,
+        r: Math.random() * 5 + 3,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        life: 65 + Math.random() * 20
+      }));
+      let f = 0;
+      (function step() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.life--;
+          ctx.globalAlpha = Math.max(0, p.life / 80);
+          ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+        if (++f < 85) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, cv.width, cv.height);
+      })();
+    } catch {}
+  }
+
+  /* ================= 6. DEVICE & UI SYNC ================= */
+  function applyDeviceMode() {
+    const narrow = window.innerWidth <= 900;
+    const eff = narrow ? 'mobile' : (state.deviceMode === 'mobile' ? 'mobile' : 'desktop');
+    document.body.classList.toggle('mode-mobile', eff === 'mobile');
+    document.body.classList.toggle('mode-desktop', eff === 'desktop');
+    const btn = document.getElementById('deviceBtn');
+    if (btn) btn.textContent = eff === 'mobile' ? '📱 Телефон' : '💻 ПК';
+  }
+  window.addEventListener('resize', applyDeviceMode);
+
+  function syncUI() {
+    document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+    applyDeviceMode();
+
+    const planPill = document.getElementById('planPill');
+    const creditsVal = document.getElementById('creditsVal');
+    const pricingCur = document.getElementById('pricingCurrentPlan');
+    if (planPill) {
+      planPill.textContent = state.plan;
+      planPill.className = 'plan-pill ' + (state.plan === 'ULTRA' ? 'plan-ultra' : state.plan === 'PRO' ? 'plan-pro' : 'plan-free');
+    }
+    if (creditsVal) creditsVal.textContent = state.plan === 'ULTRA' ? '∞' : state.credits;
+    if (pricingCur) pricingCur.textContent = state.plan;
+
+    const mult = 1 - (state.discountPct || 0) / 100;
+    document.getElementById('proPriceVal').textContent = Math.round(APP_CONFIG.PRICES.PRO * mult) + ' ₽';
+    document.getElementById('ultraPriceVal').textContent = Math.round(APP_CONFIG.PRICES.ULTRA * mult) + ' ₽';
+
+    const authLabel = document.getElementById('authLabel');
+    const authAvatar = document.getElementById('authAvatar');
+    if (state.user) {
+      authLabel.textContent = state.user.name.split(' ')[0];
+      authAvatar.innerHTML = state.user.avatar
+        ? `<img src="${Sec.esc(state.user.avatar)}" alt="">`
+        : Sec.esc(state.user.name.slice(0, 1).toUpperCase());
+    } else {
+      authLabel.textContent = 'Войти';
+      authAvatar.textContent = '👤';
+    }
+
+    const sLbl = state.sound ? 'Вкл' : 'Выкл';
+    document.getElementById('sideSoundLabel').textContent = sLbl;
+    document.getElementById('drawerSoundLabel').textContent = sLbl;
+
+    document.getElementById('imgLimitLabel').textContent = state.plan === 'FREE' ? `${state.imgCountFree} / 1` : 'Безлимит ✨';
+    document.getElementById('autoTransPill')?.classList.toggle('on', !!state.autoTrans);
+    if (state.plan !== 'ULTRA') state.unlimitedMode = false;
+    document.getElementById('unlimitedPill')?.classList.toggle('on', !!state.unlimitedMode);
+    document.getElementById('unlimitedModelWrap').style.display = state.unlimitedMode ? 'block' : 'none';
+
+    document.getElementById('galCountBadge').textContent = String((state.gallery || []).length);
+    const refIn = document.getElementById('refLinkInput');
+    if (refIn) refIn.value = `https://alidzatdoev3134-arch.github.io/nexus-ai-ultra/?ref=NEXUS2026`;
+
+    renderBonusGrid();
+    renderGallery();
+  }
+
+  function renderBonusGrid() {
+    const grid = document.getElementById('bonusGrid');
+    if (!grid) return;
+    const rewards = [5, 10, 15, 20, 25, 35, 50];
+    const today = new Date().toISOString().slice(0, 10);
+    const claimedToday = state.lastBonusDate === today;
+    grid.innerHTML = rewards.map((r, i) => {
+      const claimed = i < state.bonusDays;
+      const isToday = i === state.bonusDays && !claimedToday;
+      return `<div class="bonus-day ${claimed ? 'claimed' : isToday ? 'today' : ''}">
+        <div style="font-size:10.5px;color:var(--text-muted);">День ${i + 1}</div>
+        <div style="font-weight:800;margin-top:2px;">+${r} ✨</div>
+        <div style="font-size:11px;margin-top:2px;">${claimed ? '✅' : isToday ? '🎁' : '🔒'}</div>
+      </div>`;
+    }).join('');
+    const btn = document.getElementById('claimBonusBtn');
+    if (btn) {
+      btn.textContent = claimedToday ? '✅ Получено' : '🎁 Забрать';
+      btn.disabled = claimedToday;
+    }
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('galleryGrid');
+    if (!grid) return;
+    const list = (state.gallery || []).filter(it => galleryFilter === 'all' || (it.kind || 'image') === galleryFilter);
+    if (!list.length) {
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:34px;">
+        <div style="font-size:40px;margin-bottom:8px;">🖼️</div>
+        <div style="font-weight:700;font-size:15.5px;">Здесь пока пусто</div>
+        <div style="color:var(--text-muted);font-size:13px;margin:5px 0 14px;">Создай картинку или обложку — она автоматически сохранится</div>
+        <button class="btn btn-primary btn-sm" data-act="goTab" data-tab="images">🎨 К картинкам</button>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = list.map((item) => {
+      const realIdx = state.gallery.indexOf(item);
+      return `<div class="gallery-item">
+        <img class="gallery-thumb" src="${item.url}" alt="" data-act="openLightbox" data-src="${item.url}">
+        <div class="gallery-body">
+          <div class="gallery-title">${Sec.esc(item.title || 'Работа NEXUS')}</div>
+          <div style="font-size:11px;color:var(--text-dim);">${Sec.esc(item.date || '')}</div>
+          <div style="display:flex;gap:5px;margin-top:auto;flex-wrap:wrap;">
+            <button class="btn btn-xs btn-primary" data-act="dlGallery" data-idx="${realIdx}">⬇️</button>
+            <button class="btn btn-xs" data-act="editGallery" data-idx="${realIdx}">🎨</button>
+            <button class="btn btn-xs" data-act="shareGallery" data-idx="${realIdx}">📤</button>
+            <button class="btn btn-xs btn-ghost" data-act="delGallery" data-idx="${realIdx}">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderPromptLibrary() {
+    const grid = document.getElementById('promptsGrid');
+    if (!grid) return;
+    const items = PROMPT_LIBRARY.filter(p => promptCatFilter === 'all' || p.cat === promptCatFilter);
+    grid.innerHTML = items.map((p, i) => `
+      <button class="starter-card" data-act="pickPromptLib" data-pidx="${PROMPT_LIBRARY.indexOf(p)}">
+        <div class="starter-ico">${p.ico}</div>
+        <div class="starter-title">${Sec.esc(p.title)}</div>
+        <div class="starter-desc">${Sec.esc(p.text.slice(0, 82))}...</div>
+      </button>
+    `).join('');
+  }
+
+  /* ================= 7. AI ENGINE (CLOUDFLARE WORKER + GEMINI + POLLINATIONS) ================= */
+  function getWorkerBase() {
+    const raw = (state.settings && state.settings.workerUrl ? state.settings.workerUrl.trim() : '') || (APP_CONFIG.WORKER_URL || '').trim();
+    return raw.replace(/\/+$/, '');
+  }
+
+  async function askAI(prompt, sysPrompt = '', imageDataUrl = null, modelId = '') {
+    const workerBase = getWorkerBase();
+    const gKey = state.settings && state.settings.geminiKey ? state.settings.geminiKey.trim() : '';
+    const activeModel = modelId || (document.getElementById('modelSelect')?.value || 'gemini-flash');
+
+    // 1) Cloudflare Worker Cloud Gateway (без VPN, ключи в облаке)
+    if (workerBase) {
+      try {
+        const r = await fetch(`${workerBase}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: activeModel,
+            prompt,
+            systemPrompt: sysPrompt || 'Отвечай на русском языке, чётко и полезно.',
+            imageDataUrl: imageDataUrl || null
+          })
+        });
+        if (r.ok) {
+          const data = await r.json();
+          if (data && data.ok && data.text) return data.text;
+        }
+      } catch {}
+    }
+
+    // 2) Direct Gemini key (optional)
+    if (gKey) {
+      try {
+        const parts = [{ text: (sysPrompt ? sysPrompt + '\n\n' : '') + prompt }];
+        if (imageDataUrl && imageDataUrl.startsWith('data:image')) {
+          const [meta, b64] = imageDataUrl.split(',');
+          const mime = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
+          parts.push({ inline_data: { mime_type: mime, data: b64 } });
+        }
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        if (r.ok) {
+          const data = await r.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) return txt;
+        }
+      } catch {}
+    }
+
+    // 3) Free Pollinations Text API
+    try {
+      const r = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [
+            { role: 'system', content: sysPrompt || 'Отвечай на русском языке, чётко и полезно.' },
+            { role: 'user', content: prompt }
+          ],
+          model: 'openai',
+          seed: Math.floor(Math.random() * 99999)
+        })
+      });
+      if (r.ok) {
+        const txt = await r.text();
+        if (txt && txt.trim().length > 2) return txt.trim();
+      }
+    } catch {}
+
+    return `✨ **Ответ подготовлен (резервный режим NEXUS):**\n\nПо запросу *«${prompt.slice(0, 100)}»*:\n\n1. Сформулируй главную цель и аудиторию.\n2. Разбей материал на 3 коротких блока с примерами.\n3. Для мгновенных ответов без VPN подключи бесплатный **Cloudflare Worker** в **⚙️ Настройки API**.`;
+  }
+
+  async function translateToEN(text) {
+    if (!/[а-яА-ЯёЁ]/.test(text)) return text;
+    const workerBase = getWorkerBase();
+    if (workerBase) {
+      try {
+        const r = await fetch(`${workerBase}/api/translate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        if (r.ok) {
+          const data = await r.json();
+          if (data && data.ok && data.text) return data.text;
+        }
+      } catch {}
+    }
+    try {
+      const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Translate this image prompt to concise vivid English only: ' + text));
+      if (r.ok) {
+        const out = (await r.text()).trim();
+        if (out && out.length > 3 && out.length < 1000) return out.replace(/^["']|["']$/g, '');
+      }
+    } catch {}
+    return text;
+  }
+
+  /* ================= 8. CHAT ENGINE (MEMORY, STREAMING, FOLLOW-UPS) ================= */
+  function formatMarkdown(text) {
+    let s = Sec.esc(text);
+    s = s.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) =>
+      `<div class="code-wrap"><div class="code-head"><span>${lang || 'code'}</span><button class="btn btn-xs btn-ghost" data-act="copyCode">📋 Копировать</button></div><pre><code>${code.trim()}</code></pre></div>`
+    );
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    s = s.replace(/\n/g, '<br>');
+    return s;
+  }
+
+  function getActiveChat() {
+    if (!state.currentChatId) return null;
+    return state.chats.find(c => c.id === state.currentChatId) || null;
+  }
+
+  function buildContextPrompt(latestUserText) {
+    const chat = getActiveChat();
+    if (!chat || !chat.messages.length) return latestUserText;
+    const recent = chat.messages.slice(-8);
+    const hist = recent.map(m => `${m.role === 'user' ? 'Пользователь' : 'Ассистент'}: ${m.text}`).join('\n');
+    return `Контекст переписки:\n${hist}\n\nНовый запрос пользователя:\n${latestUserText}`;
+  }
+
+  function removeOldFollowups() {
+    document.querySelectorAll('.followup-bar').forEach(b => b.remove());
+  }
+
+  function appendMsg(role, text, imgUrl = null, withFollowups = false) {
+    const box = document.getElementById('chatBox');
+    const st = document.getElementById('chatStarters');
+    if (st) st.style.display = 'none';
+    if (role === 'ai') removeOldFollowups();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+    const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    wrap.innerHTML = `
+      <div class="msg-meta">${role === 'user' ? 'Вы' : '✨ NEXUS AI'} • ${time}</div>
+      <div class="msg-bubble">
+        ${imgUrl ? `<img class="msg-img-preview" src="${imgUrl}" alt=""><br>` : ''}
+        <div class="msg-text">${role === 'user' ? Sec.esc(text).replace(/\n/g, '<br>') : formatMarkdown(text)}</div>
+      </div>
+      <div class="msg-actions">
+        ${role === 'user'
+          ? `<button class="btn btn-xs btn-ghost" data-act="editUserMsg">✏️ Изменить</button>`
+          : `<button class="btn btn-xs btn-ghost" data-act="copyMsg">📋 Копировать</button>
+             <button class="btn btn-xs btn-ghost" data-act="speakMsg">🔊 Озвучить</button>
+             <button class="btn btn-xs btn-ghost" data-act="regenMsg">🔄 Повторить</button>`}
+      </div>
+      ${role === 'ai' && withFollowups ? `<div class="followup-bar">
+        <button class="role-pill" data-act="quickFollow" data-q="Сделай предыдущий ответ короче и по сути">✂️ Короче</button>
+        <button class="role-pill" data-act="quickFollow" data-q="Раскрой предыдущий ответ подробнее с примерами">📝 Подробнее</button>
+        <button class="role-pill" data-act="quickFollow" data-q="Объясни это ещё проще, простыми словами">✨ Проще</button>
+        <button class="role-pill" data-act="quickFollow" data-q="Переведи предыдущий ответ на естественный английский">🇬🇧 На английском</button>
+      </div>` : ''}
+    `;
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+    return wrap;
+  }
+
+  async function typeOutMessage(targetEl, fullText) {
+    typingCancelled = false;
+    const words = fullText.split(/(\s+)/);
+    let acc = '';
+    const box = document.getElementById('chatBox');
+    for (let i = 0; i < words.length; i++) {
+      if (typingCancelled) break;
+      acc += words[i];
+      if (i % 4 === 0 || i === words.length - 1) {
+        targetEl.innerHTML = formatMarkdown(acc);
+        box.scrollTop = box.scrollHeight;
+        await new Promise(r => setTimeout(r, 14));
+      }
+    }
+    targetEl.innerHTML = formatMarkdown(acc || fullText);
+  }
+
+  function saveMessagePair(userText, aiText) {
+    if (!state.currentChatId) {
+      state.currentChatId = 'c_' + Date.now();
+      state.chats.unshift({ id: state.currentChatId, title: userText.slice(0, 46), messages: [], date: new Date().toLocaleDateString('ru-RU') });
+      state.chats = state.chats.slice(0, 25);
+    }
+    const chat = getActiveChat();
+    if (chat) {
+      chat.messages.push({ role: 'user', text: userText }, { role: 'ai', text: aiText });
+    }
+    persist();
+  }
+
+  async function handleSendChat(overrideText = null) {
+    if (isGenerating || Sec.isBot() || !Sec.rate(400)) return;
+    const inp = document.getElementById('chatInput');
+    const text = (overrideText !== null ? overrideText : inp.value).trim();
+    if (!text && !currentAttach) return;
+
+    const selModel = document.getElementById('modelSelect').value;
+    if ((selModel === 'claude-3.7' || selModel === 'gpt-4.1') && state.plan === 'FREE') {
+      showIsland('🔒 Эта модель доступна с тарифа PRO'); goTab('pricing'); return;
+    }
+    if ((selModel === 'deepseek-r1' || selModel === 'gemini-2.5-pro') && state.plan !== 'ULTRA') {
+      showIsland('👑 Флагман доступен в тарифе ULTRA'); goTab('pricing'); return;
+    }
+    if (state.plan !== 'ULTRA' && state.credits <= 0) {
+      showIsland('✨ Закончились кредиты — активируй промокод или тариф'); goTab('pricing'); return;
+    }
+
+    let fullPrompt = text || 'Проанализируй прикреплённый файл';
+    let imgPreview = null;
+    if (currentAttach) {
+      if (currentAttach.type === 'image') {
+        imgPreview = currentAttach.dataUrl;
+        fullPrompt += `\n[Прикреплено изображение: ${currentAttach.name}]`;
+      } else if (currentAttach.text) {
+        fullPrompt += `\n\nСодержимое файла (${currentAttach.name}):\n${currentAttach.text.slice(0, 6000)}`;
+      }
+    }
+
+    appendMsg('user', text || `📎 ${currentAttach.name}`, imgPreview);
+    if (overrideText === null) {
+      inp.value = '';
+      inp.style.height = 'auto';
+    }
+    const attachCopy = currentAttach;
+    clearAttach();
+
+    if (state.plan !== 'ULTRA') {
+      state.credits = Math.max(0, state.credits - 1);
+      persist(); syncUI();
+    }
+
+    isGenerating = true;
+    document.getElementById('sendBtn').style.display = 'none';
+    document.getElementById('stopGenBtn').style.display = 'inline-flex';
+    showIsland('ИИ печатает ответ...', true);
+    playTone(540, 0.05);
+
+    const sys = currentRole === 'custom' ? customRolePrompt : (ROLES[currentRole]?.sys || ROLES.general.sys);
+    const contextPrompt = buildContextPrompt(fullPrompt);
+    const reply = await askAI(contextPrompt, sys, attachCopy && attachCopy.type === 'image' ? attachCopy.dataUrl : null, selModel);
+
+    const aiWrap = appendMsg('ai', '...', null, true);
+    const textEl = aiWrap.querySelector('.msg-text');
+    await typeOutMessage(textEl, reply);
+
+    saveMessagePair(text || 'Файл', reply);
+    isGenerating = false;
+    document.getElementById('sendBtn').style.display = 'inline-flex';
+    document.getElementById('stopGenBtn').style.display = 'none';
+    showIsland('Ответ готов ✨');
+    playTone(760, 0.08);
+  }
+
+  function clearAttach() {
+    currentAttach = null;
+    document.getElementById('attachPreview')?.classList.remove('show');
+  }
+
+  /* ================= 9. IMAGES + JPEG COMPRESSION FOR STORAGE ================= */
+  function compressToJpeg(dataUrl, maxDim = 900, quality = 0.82) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * sc);
+        cv.height = Math.round(img.height * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        try { resolve(cv.toDataURL('image/jpeg', quality)); } catch { resolve(dataUrl); }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  async function addToGallery(url, title, kind = 'image') {
+    const compact = url.startsWith('data:') ? await compressToJpeg(url, 860, 0.8) : url;
+    if (!state.gallery) state.gallery = [];
+    state.gallery.unshift({ url: compact, title: (title || 'Работа').slice(0, 70), kind, date: new Date().toLocaleDateString('ru-RU') });
+    state.gallery = state.gallery.slice(0, 16);
+    persist(); syncUI();
+  }
+
+  async function handleGenerateImage() {
+    if (Sec.isBot() || !Sec.rate(800)) return;
+    const promptEl = document.getElementById('imgPrompt');
+    const rawPrompt = promptEl.value.trim();
+    if (!rawPrompt) { showIsland('✍️ Напиши описание картинки'); promptEl.focus(); return; }
+    if (state.plan === 'FREE' && state.imgCountFree >= 1) { showIsland('🔒 Лимит FREE (1/1) — открой PRO/ULTRA'); goTab('pricing'); return; }
+    const ratio = document.getElementById('imgRatio').value;
+    if (ratio !== '1:1' && state.plan === 'FREE') { showIsland('📐 Форматы 16:9 и 9:16 с тарифа PRO'); goTab('pricing'); return; }
+
+    const btn = document.getElementById('genImgBtn');
+    const stage = document.getElementById('imgStage');
+    btn.disabled = true; btn.textContent = '⏳ Создаём...';
+    showIsland('Генерация изображения...', true);
+    stage.innerHTML = '<div style="font-size:36px;">✨</div><div style="font-weight:700;">Рисуем твою идею...</div><div style="font-size:12px;color:var(--text-muted);">Обычно 4–8 секунд</div>';
+
+    try {
+      const basePrompt = state.autoTrans ? await translateToEN(rawPrompt) : rawPrompt;
+      const style = document.getElementById('imgStyle').value;
+      const fullPrompt = `${basePrompt}, ${style}`;
+      let w = state.plan === 'FREE' ? 512 : 1024;
+      let h = state.plan === 'FREE' ? 512 : 1024;
+      if (ratio === '16:9') { w = 1280; h = 720; }
+      if (ratio === '9:16') { w = 720; h = 1280; }
+      const model = state.unlimitedMode ? document.getElementById('unlimitedModel').value : 'flux';
+      const seed = Math.floor(Math.random() * 999999);
+      const safeParam = state.unlimitedMode ? '&safe=false&enhance=false' : '';
+      const workerBase = getWorkerBase();
+      const url = workerBase
+        ? `${workerBase}/api/image?prompt=${encodeURIComponent(fullPrompt)}&width=${w}&height=${h}&model=${encodeURIComponent(model)}&seed=${seed}&unlimited=${state.unlimitedMode ? '1' : '0'}`
+        : `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${w}&height=${h}&model=${encodeURIComponent(model)}&seed=${seed}&nologo=true${safeParam}`;
+
+      const cleanUrl = await loadAndCropWatermark(url);
+      currentImgDataUrl = cleanUrl;
+      currentImgPrompt = rawPrompt;
+      stage.innerHTML = `<img src="${cleanUrl}" alt="Результат" data-act="openLightbox" data-src="${cleanUrl}">`;
+      document.getElementById('imgActions').style.display = 'flex';
+      if (state.plan === 'FREE') state.imgCountFree++;
+      await addToGallery(cleanUrl, rawPrompt, 'image');
+      showIsland('Картинка готова! 🎨');
+      playTone(820, 0.1);
+    } catch {
+      const fb = makeFallbackArt(rawPrompt);
+      currentImgDataUrl = fb;
+      currentImgPrompt = rawPrompt;
+      stage.innerHTML = `<img src="${fb}" alt="Превью" data-act="openLightbox" data-src="${fb}"><div style="font-size:12px;color:var(--text-muted);">Внешний сервер перегружен — создано локальное превью</div>`;
+      document.getElementById('imgActions').style.display = 'flex';
+      showIsland('Создано превью');
+    } finally {
+      btn.disabled = false; btn.textContent = '✨ Создать картинку';
+    }
+  }
+
+  function loadAndCropWatermark(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      const timer = setTimeout(() => reject(new Error('timeout')), 22000);
+      img.onload = () => {
+        clearTimeout(timer);
+        try {
+          const cv = document.createElement('canvas');
+          const cropH = Math.round(img.naturalHeight * 0.92);
+          cv.width = img.naturalWidth; cv.height = cropH;
+          cv.getContext('2d').drawImage(img, 0, 0, img.naturalWidth, cropH, 0, 0, cv.width, cv.height);
+          resolve(cv.toDataURL('image/png'));
+        } catch { resolve(url); }
+      };
+      img.onerror = () => { clearTimeout(timer); reject(new Error('err')); };
+      img.src = url;
+    });
+  }
+
+  function makeFallbackArt(title) {
+    const cv = document.createElement('canvas');
+    cv.width = 800; cv.height = 800;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 800, 800);
+    g.addColorStop(0, '#312E81'); g.addColorStop(0.5, '#7C3AED'); g.addColorStop(1, '#DB2777');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 800);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 38px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('NEXUS AI ULTRA', 400, 360);
+    ctx.font = '24px Inter, sans-serif'; ctx.fillText(title.slice(0, 42), 400, 420);
+    return cv.toDataURL('image/png');
+  }
+
+  /* ================= 10. COVER EDITOR & SHARE CARD ================= */
+  function openEditorWithSrc(src) {
+    if (!src) return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      editorSrcImg = img;
+      document.getElementById('edTitle').value = '';
+      document.getElementById('edSubtitle').value = '';
+      openModal('editorModal');
+      renderCoverCanvas();
+    };
+    img.src = src;
+  }
+
+  function renderCoverCanvas() {
+    if (!editorSrcImg) return;
+    const cv = document.getElementById('editorCanvas');
+    const ctx = cv.getContext('2d');
+    const ratio = document.getElementById('edRatio').value;
+    if (ratio === '1:1') { cv.width = 800; cv.height = 800; }
+    else if (ratio === '9:16') { cv.width = 720; cv.height = 1280; }
+    else { cv.width = 1280; cv.height = 720; }
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.filter = document.getElementById('edFilter').value || 'none';
+    const sc = Math.max(cv.width / editorSrcImg.width, cv.height / editorSrcImg.height);
+    ctx.drawImage(editorSrcImg, (cv.width - editorSrcImg.width * sc) / 2, (cv.height - editorSrcImg.height * sc) / 2, editorSrcImg.width * sc, editorSrcImg.height * sc);
+    ctx.filter = 'none';
+
+    if (document.getElementById('edVignette').checked) {
+      const vg = ctx.createRadialGradient(cv.width / 2, cv.height / 2, cv.width * 0.25, cv.width / 2, cv.height / 2, cv.width * 0.78);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, cv.width, cv.height);
+    }
+
+    const title = document.getElementById('edTitle').value.trim();
+    const sub = document.getElementById('edSubtitle').value.trim();
+    const pos = document.getElementById('edPos').value;
+    const col = document.getElementById('edColor').value || '#FFFFFF';
+    let y = cv.height * 0.84;
+    if (pos === 'top') y = cv.height * 0.16;
+    if (pos === 'center') y = cv.height * 0.5;
+
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 18;
+    if (title) {
+      ctx.fillStyle = col;
+      ctx.font = `800 ${Math.round(cv.width * 0.075)}px Inter, sans-serif`;
+      ctx.fillText(title, cv.width / 2, y);
+    }
+    if (sub) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `600 ${Math.round(cv.width * 0.038)}px Inter, sans-serif`;
+      ctx.fillText(sub, cv.width / 2, y + Math.round(cv.width * 0.055));
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  function openShareWithSrc(src, caption = '') {
+    if (!src) return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      openModal('shareModal');
+      const cv = document.getElementById('shareCanvas');
+      const ctx = cv.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 800, 1000);
+      g.addColorStop(0, '#0B1022'); g.addColorStop(1, '#1D1842');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 1000);
+      const pad = 48, boxW = 704, boxH = 704;
+      const sc = Math.max(boxW / img.width, boxH / img.height);
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(pad, 60, boxW, boxH, 26) : ctx.rect(pad, 60, boxW, boxH);
+      ctx.clip();
+      ctx.drawImage(img, pad + (boxW - img.width * sc) / 2, 60 + (boxH - img.height * sc) / 2, img.width * sc, img.height * sc);
+      ctx.restore();
+      ctx.fillStyle = '#F8FAFC'; ctx.font = '800 30px Inter, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('✨ NEXUS AI ULTRA', 48, 836);
+      ctx.fillStyle = '#94A3B8'; ctx.font = '500 22px Inter, sans-serif';
+      ctx.fillText((caption || 'Создано с помощью ИИ').slice(0, 48), 48, 878);
+      ctx.fillStyle = '#818CF8'; ctx.font = '600 19px Inter, sans-serif';
+      ctx.fillText('alidzatdoev3134-arch.github.io/nexus-ai-ultra', 48, 936);
+    };
+    img.src = src;
+  }
+
+  function downloadDataUrl(url, filename) {
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ================= 11. NAVIGATION, MODALS & LEGAL ================= */
+  function goTab(tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + tab));
+    document.querySelectorAll('.nav-item, .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    closeDrawer(); closeModals();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function openModal(id) { closeModals(); document.getElementById(id)?.classList.add('open'); }
+  function closeModals() { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); }
+  function openDrawer() { document.getElementById('mobileDrawer')?.classList.add('open'); document.getElementById('drawerBackdrop')?.classList.add('open'); }
+  function closeDrawer() { document.getElementById('mobileDrawer')?.classList.remove('open'); document.getElementById('drawerBackdrop')?.classList.remove('open'); }
+
+  const LEGAL_DOCS = {
+    offer: {
+      title: '📄 Публичная оферта',
+      html: `<p>Настоящая публичная оферта определяет условия предоставления доступа к онлайн-сервису ИИ-инструментов <strong>NEXUS AI ULTRA</strong>.</p>
+        <p><strong>1. Исполнитель:</strong> Джатдоев Али Пилялович, самозанятый (плательщик НПД), ИНН <strong>091602408325</strong>, email: <strong>alidzatdoev3134@gmail.com</strong>.</p>
+        <p><strong>2. Предмет:</strong> предоставление доступа к ИИ-чату, генерации изображений, видео-студии и редактору обложек по тарифам FREE, PRO (490 ₽ / 30 дней) и ULTRA (990 ₽ / 30 дней).</p>
+        <p><strong>3. Оказание услуги:</strong> электронный доступ открывается автоматически сразу после подтверждения оплаты. Чек НПД отправляется на email Пользователя.</p>`
+    },
+    privacy: {
+      title: '🔒 Политика конфиденциальности',
+      html: `<p>Исполнитель (Джатдоев Али Пилялович, ИНН 091602408325) бережно относится к данным пользователей <strong>NEXUS AI ULTRA</strong>.</p>
+        <p>При регистрации или оплате обрабатываются только имя и email (для доступа и отправки чека). Чаты, настройки и галерея хранятся локально в браузере. Реквизиты карт вводятся на защищённой странице платёжного шлюза. По вопросам удаления данных: <strong>alidzatdoev3134@gmail.com</strong>.</p>`
+    },
+    refund: {
+      title: '💳 Условия оплаты и возврата',
+      html: `<p><strong>1. Оплата:</strong> принимаются банковские карты Мир, Visa, Mastercard, СБП и электронные кошельки.</p>
+        <p><strong>2. Доставка:</strong> доступ к тарифу предоставляется в электронном виде моментально после оплаты.</p>
+        <p><strong>3. Возврат:</strong> если доступ не активировался или услуга не использовалась, можно запросить возврат в течение 14 дней по почте <strong>alidzatdoev3134@gmail.com</strong>. Средства возвращаются тем же способом в срок до 5–10 рабочих дней.</p>`
+    }
+  };
+
+  /* ================= 12. GOOGLE OAUTH CALLBACK ================= */
+  (function checkOAuth() {
+    try {
+      const h = location.hash || '';
+      if (!h.includes('access_token=')) return;
+      const token = new URLSearchParams(h.slice(1)).get('access_token');
+      if (!token) return;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+      fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token } })
+        .then(r => r.json())
+        .then(info => {
+          if (info && info.email) {
+            const first = !state.user;
+            state.user = { name: info.name || info.email.split('@')[0], email: info.email, avatar: info.picture || '' };
+            if (first && state.plan !== 'ULTRA') state.credits += 50;
+            persist(); syncUI();
+            showIsland(`Добро пожаловать, ${state.user.name}! ✨`);
+            if (first) launchConfetti();
+          }
+        }).catch(() => {});
+    } catch {}
+  })();
+
+  /* ================= 13. UNIFIED CLICK DELEGATION ================= */
+  function renderHistoryList(q = '') {
+    const list = document.getElementById('historyList');
+    const items = (state.chats || []).filter(c => c.title.toLowerCase().includes(q.toLowerCase()));
+    if (!items.length) {
+      list.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">История пуста.</div>';
+      return;
+    }
+    list.innerHTML = items.map(c => {
+      const idx = state.chats.indexOf(c);
+      return `<div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn btn-sm" style="flex:1;justify-content:space-between;min-width:0;" data-act="loadChat" data-idx="${idx}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💬 ${Sec.esc(c.title)}</span>
+          <span style="font-size:11px;opacity:.65;">${Sec.esc(c.date)}</span>
+        </button>
+        <button class="btn btn-xs" data-act="exportChatTxt" data-idx="${idx}" title="Скачать TXT">⬇️</button>
+        <button class="btn btn-xs btn-ghost" data-act="delChat" data-idx="${idx}" title="Удалить">🗑️</button>
+      </div>`;
+    }).join('');
+  }
+
+  document.addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act;
+
+    try {
+      switch (act) {
+        case 'goTab': goTab(el.dataset.tab); playTone(540, 0.04); break;
+        case 'openDrawer': openDrawer(); break;
+        case 'closeDrawer': closeDrawer(); break;
+        case 'closeModals': closeModals(); break;
+        case 'backdropClose': if (e.target === el) closeModals(); break;
+
+        case 'toggleTheme':
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          persist(); syncUI();
+          showIsland(state.theme === 'dark' ? '🌙 Тёмная тема' : '☀️ Светлая тема');
+          break;
+
+        case 'toggleSound':
+          state.sound = !state.sound; persist(); syncUI();
+          showIsland(state.sound ? '🔊 Звуки включены' : '🔇 Звуки выключены');
+          break;
+
+        case 'toggleDevice':
+          state.deviceMode = state.deviceMode === 'mobile' ? 'desktop' : 'mobile';
+          persist(); syncUI();
+          break;
+
+        case 'openRolePicker': openModal('roleModal'); break;
+        case 'selectRole':
+          currentRole = el.dataset.role;
+          document.getElementById('roleShortLabel').textContent = ROLES[currentRole]?.short || 'Универсал';
+          closeModals();
+          showIsland('Роль: ' + (ROLES[currentRole]?.short || ''));
+          break;
+
+        case 'openCustomAgent': openModal('agentModal'); break;
+        case 'saveCustomAgent': {
+          const n = document.getElementById('agentName').value.trim();
+          const p = document.getElementById('agentPrompt').value.trim();
+          if (!n || !p) { showIsland('Заполни название и инструкцию'); return; }
+          currentRole = 'custom'; customRolePrompt = p;
+          document.getElementById('roleShortLabel').textContent = n.slice(0, 12);
+          closeModals(); showIsland('🤖 Агент активирован');
+          break;
+        }
+
+        case 'openPrompts':
+          renderPromptLibrary();
+          openModal('promptsModal');
+          break;
+        case 'filterPrompts':
+          promptCatFilter = el.dataset.cat;
+          el.parentElement.querySelectorAll('.role-pill').forEach(b => b.classList.toggle('active', b === el));
+          renderPromptLibrary();
+          break;
+        case 'pickPromptLib': {
+          const item = PROMPT_LIBRARY[Number(el.dataset.pidx)];
+          if (!item) return;
+          closeModals(); goTab('chat');
+          const inp = document.getElementById('chatInput');
+          inp.value = item.text; inp.focus();
+          inp.dispatchEvent(new Event('input'));
+          showIsland('Промпт вставлен — дополни и отправь ✨');
+          break;
+        }
+
+        case 'useStarter': await handleSendChat(el.dataset.prompt || ''); break;
+        case 'sendChat': await handleSendChat(); break;
+        case 'stopGeneration': typingCancelled = true; showIsland('Генерация остановлена ⏹'); break;
+        case 'quickFollow': await handleSendChat(el.dataset.q || ''); break;
+
+        case 'scrollChatBottom': {
+          const b = document.getElementById('chatBox');
+          b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' });
+          break;
+        }
+
+        case 'newChat':
+          state.currentChatId = null;
+          document.getElementById('chatBox').innerHTML = `<div class="chat-welcome" id="chatStarters">
+            <div class="chat-welcome-head"><h2>👋 Новый диалог</h2><p>Задай любой вопрос или прикрепи файл</p></div>
+            <div class="starter-grid">
+              <button class="starter-card" data-act="useStarter" data-prompt="Напиши сценарий на 30 секунд для Reels/Shorts"><div class="starter-ico">🎬</div><div class="starter-title">Сценарий Reels / Shorts</div><div class="starter-desc">Хук, текст и CTA</div></button>
+              <button class="starter-card" data-act="useStarter" data-prompt="Напиши продающую карточку товара для Ozon"><div class="starter-ico">🛍️</div><div class="starter-title">Карточка Ozon / WB</div><div class="starter-desc">Выгоды и SEO-ключи</div></button>
+            </div>
+          </div>`;
+          showIsland('Новый чат готов ✨');
+          break;
+
+        case 'openHistory':
+          document.getElementById('historySearch').value = '';
+          renderHistoryList('');
+          openModal('historyModal');
+          break;
+
+        case 'loadChat': {
+          const c = state.chats[Number(el.dataset.idx)];
+          if (!c) return;
+          state.currentChatId = c.id;
+          document.getElementById('chatBox').innerHTML = '';
+          c.messages.forEach((m, i) => appendMsg(m.role, m.text, null, i === c.messages.length - 1 && m.role === 'ai'));
+          closeModals(); showIsland('Чат загружен 🕘');
+          break;
+        }
+        case 'delChat':
+          state.chats.splice(Number(el.dataset.idx), 1);
+          persist(); renderHistoryList(document.getElementById('historySearch').value);
+          break;
+        case 'exportChatTxt': {
+          const c = state.chats[Number(el.dataset.idx)];
+          if (!c) return;
+          const txt = c.messages.map(m => `[${m.role === 'user' ? 'Вы' : 'NEXUS AI'}]\n${m.text}\n`).join('\n---\n');
+          downloadDataUrl(URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })), 'nexus-chat.txt');
+          break;
+        }
+
+        case 'editUserMsg': {
+          const txt = el.closest('.msg')?.querySelector('.msg-text')?.innerText || '';
+          const inp = document.getElementById('chatInput');
+          inp.value = txt; inp.focus();
+          inp.dispatchEvent(new Event('input'));
+          break;
+        }
+        case 'copyMsg': {
+          const txt = el.closest('.msg')?.querySelector('.msg-text')?.innerText || '';
+          navigator.clipboard?.writeText(txt).catch(() => {});
+          showIsland('Ответ скопирован 📋');
+          break;
+        }
+        case 'copyCode': {
+          const code = el.closest('.code-wrap')?.querySelector('code')?.innerText || '';
+          navigator.clipboard?.writeText(code).catch(() => {});
+          showIsland('Код скопирован 📋');
+          break;
+        }
+        case 'speakMsg': {
+          const txt = el.closest('.msg')?.querySelector('.msg-text')?.innerText || '';
+          if ('speechSynthesis' in window) {
+            if (speechSynthesis.speaking) { speechSynthesis.cancel(); showIsland('Озвучка остановлена'); return; }
+            const u = new SpeechSynthesisUtterance(txt.slice(0, 700));
+            u.lang = 'ru-RU'; speechSynthesis.speak(u);
+            showIsland('🔊 Озвучиваю...');
+          }
+          break;
+        }
+        case 'regenMsg': {
+          const chat = getActiveChat();
+          const lastUser = chat && [...chat.messages].reverse().find(m => m.role === 'user');
+          if (lastUser) await handleSendChat(lastUser.text);
+          break;
+        }
+
+        case 'pickPhoto': document.getElementById('photoFileInput').click(); break;
+        case 'pickDoc': document.getElementById('docFileInput').click(); break;
+        case 'clearAttach': clearAttach(); break;
+        case 'enhanceChatPrompt': {
+          const inp = document.getElementById('chatInput');
+          if (!inp.value.trim()) { showIsland('Введи черновик запроса'); return; }
+          inp.value = `Выступи экспертом и дай максимально понятный, структурированный ответ с примерами: ${inp.value.trim()}`;
+          inp.dispatchEvent(new Event('input'));
+          showIsland('Запрос улучшен ✨');
+          break;
+        }
+        case 'toggleVoice': {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { showIsland('Голосовой ввод работает в Chrome / Safari'); return; }
+          if (voiceActive && voiceRec) { voiceRec.stop(); return; }
+          voiceRec = new SR(); voiceRec.lang = 'ru-RU';
+          voiceRec.onstart = () => { voiceActive = true; showIsland('🎙️ Говорите...', true); };
+          voiceRec.onresult = (ev) => {
+            const res = ev.results?.[0]?.[0]?.transcript || '';
+            const inp = document.getElementById('chatInput');
+            inp.value += (inp.value ? ' ' : '') + res;
+            inp.dispatchEvent(new Event('input'));
+          };
+          voiceRec.onend = () => { voiceActive = false; showIsland('Голос распознан 🎙️'); };
+          voiceRec.start();
+          break;
+        }
+
+        case 'toggleArena': document.getElementById('arenaBox').classList.toggle('show'); break;
+        case 'runArena': {
+          const q = document.getElementById('arenaPrompt').value.trim();
+          if (!q) { showIsland('Введи вопрос для Арены'); return; }
+          const oF = document.getElementById('arenaOutFree'), oU = document.getElementById('arenaOutUltra');
+          oF.textContent = '⏳...'; oU.textContent = '⏳...';
+          showIsland('⚔️ Запускаем Арену...', true);
+          const t1 = performance.now();
+          const p1 = askAI(q, 'Ответь кратко (3 предложения) на русском.', null, 'gpt-4o-mini').then(r => {
+            oF.textContent = r;
+            document.getElementById('arenaTimeFree').textContent = ((performance.now() - t1) / 1000).toFixed(1) + 'с';
+          });
+          const t2 = performance.now();
+          const p2 = askAI(q, 'Ответь глубоко, экспертно, с примерами и структурой на русском.', null, 'gemini-2.5-pro').then(r => {
+            oU.textContent = r;
+            document.getElementById('arenaTimeUltra').textContent = ((performance.now() - t2) / 1000).toFixed(1) + 'с';
+          });
+          await Promise.all([p1, p2]);
+          showIsland('⚔️ Сравнение готово!');
+          break;
+        }
+        case 'voteArena': showIsland(el.dataset.side === 'ultra' ? '🏆 Победа ULTRA!' : '👍 Победа FREE!'); break;
+
+        case 'fillImgIdea':
+          document.getElementById('imgPrompt').value = el.dataset.idea || '';
+          document.getElementById('imgCharCount').textContent = `${document.getElementById('imgPrompt').value.length} / 2000`;
+          break;
+        case 'toggleAutoTrans': state.autoTrans = !state.autoTrans; persist(); syncUI(); break;
+        case 'toggleUnlimited':
+          if (state.plan !== 'ULTRA') { showIsland('👑 Доступно в тарифе ULTRA'); goTab('pricing'); return; }
+          state.unlimitedMode = !state.unlimitedMode; persist(); syncUI();
+          break;
+        case 'generateImage': await handleGenerateImage(); break;
+        case 'downloadCurrentImg': if (currentImgDataUrl) downloadDataUrl(currentImgDataUrl, 'nexus-ai.png'); break;
+        case 'openCoverEditor': openEditorWithSrc(currentImgDataUrl); break;
+        case 'openShareCard': openShareWithSrc(currentImgDataUrl, currentImgPrompt); break;
+        case 'openLightbox':
+          document.getElementById('lightboxImg').src = el.dataset.src || '';
+          openModal('lightboxModal');
+          break;
+
+        case 'saveEditedCover': {
+          const url = document.getElementById('editorCanvas').toDataURL('image/png');
+          await addToGallery(url, 'Обложка: ' + (document.getElementById('edTitle').value.trim() || 'NEXUS'), 'cover');
+          closeModals(); showIsland('Обложка сохранена 💾');
+          break;
+        }
+        case 'downloadEditedCover': downloadDataUrl(document.getElementById('editorCanvas').toDataURL('image/png'), 'nexus-cover.png'); break;
+        case 'downloadShareCard': downloadDataUrl(document.getElementById('shareCanvas').toDataURL('image/png'), 'nexus-card.png'); break;
+
+        case 'pickVideo': document.getElementById('videoFileInput').click(); break;
+        case 'grabVideoFrame': {
+          const v = document.getElementById('studioVideo');
+          if (!v || !v.videoWidth) { showIsland('Сначала загрузи видео'); return; }
+          const cv = document.createElement('canvas');
+          cv.width = v.videoWidth; cv.height = v.videoHeight;
+          cv.getContext('2d').drawImage(v, 0, 0);
+          openEditorWithSrc(cv.toDataURL('image/png'));
+          break;
+        }
+        case 'genVideoPack': {
+          const topic = document.getElementById('videoTopic').value.trim();
+          const plat = document.getElementById('videoPlatform').value;
+          const tone = document.getElementById('videoTone').value;
+          if (!topic) { showIsland('Опиши тему ролика'); return; }
+          const btn = document.getElementById('genVideoPackBtn');
+          btn.disabled = true; btn.textContent = '⏳ Генерируем...';
+          showIsland('Собираем упаковку видео...', true);
+          const ans = await askAI(`Площадка: ${plat}. Стиль: ${tone}. Тема: ${topic}. Подготовь: 1) 5 заголовков, 2) Хук на 3 сек, 3) SEO-описание с таймкодами, 4) 10 хештегов.`, 'Ты продюсер YouTube и Shorts. Пиши на русском.');
+          document.getElementById('videoPackOut').value = ans;
+          btn.disabled = false; btn.textContent = '🚀 Сгенерировать упаковку';
+          showIsland('Упаковка готова! 🎬');
+          break;
+        }
+        case 'copyVideoPack': {
+          const t = document.getElementById('videoPackOut').value;
+          if (t) { navigator.clipboard?.writeText(t).catch(() => {}); showIsland('Скопировано 📋'); }
+          break;
+        }
+        case 'exportVideoTxt': {
+          const t = document.getElementById('videoPackOut').value;
+          if (t) downloadDataUrl(URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' })), 'nexus-video.txt');
+          break;
+        }
+        case 'toggleCheck': {
+          el.classList.toggle('done');
+          const sp = el.querySelector('span');
+          if (sp) sp.textContent = el.classList.contains('done') ? '✅' : '⬜';
+          const all = document.querySelectorAll('.checklist-item');
+          const done = document.querySelectorAll('.checklist-item.done').length;
+          document.getElementById('checkProgLabel').textContent = `${done} / ${all.length}`;
+          document.getElementById('checkProgFill').style.width = `${(done / all.length) * 100}%`;
+          break;
+        }
+
+        case 'filterGallery':
+          galleryFilter = el.dataset.filter;
+          el.parentElement.querySelectorAll('.role-pill').forEach(b => b.classList.toggle('active', b === el));
+          renderGallery();
+          break;
+        case 'dlGallery': { const it = state.gallery[Number(el.dataset.idx)]; if (it) downloadDataUrl(it.url, 'nexus-work.jpg'); break; }
+        case 'editGallery': { const it = state.gallery[Number(el.dataset.idx)]; if (it) openEditorWithSrc(it.url); break; }
+        case 'shareGallery': { const it = state.gallery[Number(el.dataset.idx)]; if (it) openShareWithSrc(it.url, it.title); break; }
+        case 'delGallery': state.gallery.splice(Number(el.dataset.idx), 1); persist(); syncUI(); showIsland('Удалено'); break;
+        case 'clearGallery': state.gallery = []; persist(); syncUI(); showIsland('Галерея очищена 🗑️'); break;
+
+        case 'applyPromo': {
+          const code = document.getElementById('promoInput').value.trim().toUpperCase();
+          const p = APP_CONFIG.PROMOS[code];
+          if (!p) { showIsland('❌ Промокод не найден'); return; }
+          if (state.usedPromos.includes(code)) { showIsland('Уже активирован'); return; }
+          state.usedPromos.push(code);
+          if (p.type === 'credits') state.credits += p.amount;
+          if (p.type === 'discount') state.discountPct = Math.max(state.discountPct || 0, p.pct);
+          document.getElementById('promoInput').value = '';
+          persist(); syncUI(); showIsland('🎉 ' + p.label); launchConfetti(); playTone(880, 0.12);
+          break;
+        }
+        case 'claimDailyBonus': {
+          const today = new Date().toISOString().slice(0, 10);
+          if (state.lastBonusDate === today) return;
+          const rewards = [5, 10, 15, 20, 25, 35, 50];
+          const add = rewards[state.bonusDays % 7];
+          state.credits += add; state.bonusDays = (state.bonusDays % 7) + 1; state.lastBonusDate = today;
+          persist(); syncUI(); showIsland(`🎁 +${add} ✨ начислено!`); launchConfetti(); playTone(860, 0.12);
+          break;
+        }
+        case 'copyRef': navigator.clipboard?.writeText(document.getElementById('refLinkInput').value).catch(() => {}); showIsland('Ссылка скопирована 🤝'); break;
+        case 'toggleFaq': el.closest('.faq-item')?.classList.toggle('open'); break;
+
+        case 'openCheckout': {
+          const plan = el.dataset.plan || 'PRO';
+          const mult = 1 - (state.discountPct || 0) / 100;
+          document.getElementById('chkPlanName').textContent = plan;
+          document.getElementById('chkPlanPrice').textContent = Math.round(APP_CONFIG.PRICES[plan] * mult) + ' ₽';
+          document.getElementById('chkEmail').value = state.user ? state.user.email : '';
+          openModal('checkoutModal');
+          break;
+        }
+        case 'proceedPayment': {
+          const email = document.getElementById('chkEmail').value.trim();
+          if (!email || !email.includes('@')) { showIsland('Укажи Email для чека'); return; }
+          if (!document.getElementById('chkAgree').checked) { showIsland('Подтверди согласие с офертой'); return; }
+          closeModals(); showIsland('💳 Оплата подключается — заявка отправлена', false, 4000);
+          break;
+        }
+        case 'openLegal': {
+          const doc = LEGAL_DOCS[el.dataset.doc] || LEGAL_DOCS.offer;
+          document.getElementById('legalTitle').textContent = doc.title;
+          document.getElementById('legalBody').innerHTML = doc.html;
+          openModal('legalModal');
+          break;
+        }
+
+        case 'openAuth': {
+          const logged = !!state.user;
+          document.getElementById('authLoggedInBox').style.display = logged ? 'block' : 'none';
+          document.getElementById('authFormBox').style.display = logged ? 'none' : 'block';
+          if (logged) {
+            document.getElementById('profileName').textContent = state.user.name;
+            document.getElementById('profileEmail').textContent = state.user.email;
+            document.getElementById('profileCredits').textContent = state.plan === 'ULTRA' ? '∞' : state.credits;
+            const pb = document.getElementById('profilePlanBadge');
+            if (pb) {
+              pb.textContent = state.plan;
+              pb.className = 'plan-pill ' + (state.plan === 'ULTRA' ? 'plan-ultra' : state.plan === 'PRO' ? 'plan-pro' : 'plan-free');
+            }
+            const av = document.getElementById('profileBigAvatar');
+            if (av) {
+              av.innerHTML = state.user.avatar
+                ? `<img src="${Sec.esc(state.user.avatar)}" alt="">`
+                : Sec.esc(state.user.name.slice(0, 1).toUpperCase());
+            }
+          }
+          openModal('authModal');
+          break;
+        }
+        case 'switchAuthMode':
+          authMode = authMode === 'register' ? 'login' : 'register';
+          document.getElementById('authModeTitle').textContent = authMode === 'register' ? 'Создать аккаунт' : 'Войти';
+          document.getElementById('authPass2Wrap').style.display = authMode === 'register' ? 'block' : 'none';
+          document.getElementById('authSubmitBtn').textContent = authMode === 'register' ? 'Зарегистрироваться' : 'Войти';
+          document.getElementById('authSwitchText').textContent = authMode === 'register' ? 'Уже есть аккаунт?' : 'Нет аккаунта?';
+          document.getElementById('authSwitchBtn').textContent = authMode === 'register' ? 'Войти' : 'Создать аккаунт';
+          break;
+        case 'togglePassVis': {
+          const t = document.getElementById(el.dataset.target);
+          if (t) t.type = t.type === 'password' ? 'text' : 'password';
+          break;
+        }
+        case 'submitAuth': {
+          const email = document.getElementById('authEmail').value.trim();
+          const pass = document.getElementById('authPass').value;
+          if (!email || !email.includes('@')) { showIsland('Введи корректный Email'); return; }
+          if (pass.length < 6) { showIsland('Пароль минимум 6 символов'); return; }
+          if (authMode === 'register' && pass !== document.getElementById('authPass2').value) { showIsland('Пароли не совпадают'); return; }
+          state.user = { name: email.split('@')[0], email, avatar: '' };
+          persist(); syncUI(); closeModals();
+          showIsland(`Добро пожаловать, ${state.user.name}! ✨`);
+          break;
+        }
+        case 'googleLogin': {
+          const cid = (state.settings && state.settings.googleId) || APP_CONFIG.GOOGLE_CLIENT_ID;
+          if (!cid) { fillSettingsModal(); openModal('settingsModal'); showIsland('Вставь Google Client ID'); return; }
+          const redir = getCleanRedirectUri();
+          location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(cid)}&redirect_uri=${encodeURIComponent(redir)}&response_type=token&scope=${encodeURIComponent('openid email profile')}&prompt=select_account`;
+          break;
+        }
+        case 'telegramLogin': showIsland('✈️ Telegram-вход активируется после привязки бота'); break;
+        case 'logout': state.user = null; persist(); syncUI(); closeModals(); showIsland('Вы вышли из аккаунта'); break;
+
+        case 'openSettings': fillSettingsModal(); openModal('settingsModal'); break;
+        case 'testWorker': {
+          const rawUrl = (document.getElementById('setWorkerUrl').value.trim() || APP_CONFIG.WORKER_URL || '').replace(/\/+$/, '');
+          const badge = document.getElementById('workerStatusBadge');
+          if (!rawUrl) { badge.textContent = '❌ Введи URL'; badge.style.color = '#EF4444'; return; }
+          badge.textContent = '⏳ Проверка...'; badge.style.color = '#F59E0B';
+          try {
+            const r = await fetch(`${rawUrl}/health`);
+            const d = await r.json();
+            if (d && d.ok) {
+              const p = [];
+              if (d.providers?.gemini) p.push('Gemini');
+              if (d.providers?.openrouter) p.push('OpenRouter');
+              if (!p.length) p.push('Базовый');
+              badge.textContent = '✅ Онлайн: ' + p.join(' + '); badge.style.color = '#10B981';
+              showIsland('☁️ Облако подключено!');
+            } else throw new Error();
+          } catch {
+            badge.textContent = '❌ Нет ответа'; badge.style.color = '#EF4444';
+          }
+          break;
+        }
+        case 'saveSettings':
+          state.settings = {
+            googleId: document.getElementById('setGoogleId').value.trim(),
+            geminiKey: document.getElementById('setGeminiKey').value.trim(),
+            workerUrl: document.getElementById('setWorkerUrl').value.trim().replace(/\/+$/, '')
+          };
+          persist(); closeModals(); showIsland('Настройки сохранены ⚙️');
+          break;
+        case 'copyRedirectUri':
+          navigator.clipboard?.writeText(document.getElementById('redirectUriBox').textContent).catch(() => {});
+          showIsland('Redirect URI скопирован 📋');
+          break;
+        case 'openCmd': openModal('cmdModal'); document.getElementById('cmdSearch').focus(); break;
+        case 'installPWA':
+          if (deferredPWA) { deferredPWA.prompt(); deferredPWA = null; }
+          else openModal('pwaModal');
+          break;
+      }
+    } catch (err) { console.error(err); }
+  });
+
+  function getCleanRedirectUri() {
+    if (location.protocol.startsWith('http') && !location.hostname.includes('usercontent.goog')) {
+      return location.origin + location.pathname;
+    }
+    return 'https://alidzatdoev3134-arch.github.io/nexus-ai-ultra/';
+  }
+
+  function fillSettingsModal() {
+    document.getElementById('setGoogleId').value = (state.settings && state.settings.googleId) || APP_CONFIG.GOOGLE_CLIENT_ID || '';
+    document.getElementById('setGeminiKey').value = (state.settings && state.settings.geminiKey) || '';
+    document.getElementById('setWorkerUrl').value = (state.settings && state.settings.workerUrl) || APP_CONFIG.WORKER_URL || '';
+    document.getElementById('redirectUriBox').textContent = getCleanRedirectUri();
+  }
+
+  /* ================= 14. INPUTS, AUTORESIZE, PASTE & DRAG-DROP ================= */
+  const chatInput = document.getElementById('chatInput');
+  chatInput?.addEventListener('input', () => {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 132) + 'px';
+  });
+  chatInput?.addEventListener('keydown', (e) => {
+    const isMobile = window.innerWidth <= 900;
+    if (e.key === 'Enter' && !e.shiftKey && !isMobile) {
+      e.preventDefault();
+      handleSendChat();
+    }
+  });
+  chatInput?.addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items || [];
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const f = it.getAsFile();
+        if (f) attachFile(f);
+        break;
+      }
+    }
+  });
+
+  function attachFile(f) {
+    if (!f) return;
+    const r = new FileReader();
+    if (f.type.startsWith('image/')) {
+      r.onload = () => {
+        currentAttach = { type: 'image', name: f.name || 'screenshot.png', dataUrl: r.result };
+        document.getElementById('attachIcon').textContent = '📷';
+        document.getElementById('attachName').textContent = currentAttach.name;
+        document.getElementById('attachPreview').classList.add('show');
+        showIsland('Фото прикреплено 📷');
+      };
+      r.readAsDataURL(f);
+    } else {
+      r.onload = () => {
+        currentAttach = { type: 'doc', name: f.name, text: String(r.result || '') };
+        document.getElementById('attachIcon').textContent = '📎';
+        document.getElementById('attachName').textContent = f.name;
+        document.getElementById('attachPreview').classList.add('show');
+        showIsland('Файл прикреплён 📎');
+      };
+      r.readAsText(f);
+    }
+  }
+
+  const chatBoxEl = document.getElementById('chatBox');
+  chatBoxEl?.addEventListener('scroll', () => {
+    const far = chatBoxEl.scrollHeight - chatBoxEl.scrollTop - chatBoxEl.clientHeight > 140;
+    document.getElementById('scrollDownBtn')?.classList.toggle('show', far);
+  }, { passive: true });
+  chatBoxEl?.addEventListener('dragover', (e) => { e.preventDefault(); chatBoxEl.classList.add('drag-over'); });
+  chatBoxEl?.addEventListener('dragleave', () => chatBoxEl.classList.remove('drag-over'));
+  chatBoxEl?.addEventListener('drop', (e) => {
+    e.preventDefault(); chatBoxEl.classList.remove('drag-over');
+    if (e.dataTransfer?.files?.[0]) attachFile(e.dataTransfer.files[0]);
+  });
+
+  document.getElementById('photoFileInput')?.addEventListener('change', (e) => { attachFile(e.target.files?.[0]); e.target.value = ''; });
+  document.getElementById('docFileInput')?.addEventListener('change', (e) => { attachFile(e.target.files?.[0]); e.target.value = ''; });
+
+  document.getElementById('imgPrompt')?.addEventListener('input', (e) => {
+    document.getElementById('imgCharCount').textContent = `${e.target.value.length} / 2000`;
+  });
+
+  function loadVideoFile(f) {
+    if (!f) return;
+    const v = document.getElementById('studioVideo');
+    v.src = URL.createObjectURL(f); v.style.display = 'block';
+    v.onloadedmetadata = () => {
+      const ratio = v.videoWidth > v.videoHeight ? '16:9' : v.videoHeight > v.videoWidth ? '9:16' : '1:1';
+      const box = document.getElementById('videoInfoBox');
+      box.style.display = 'block';
+      box.innerHTML = `✅ <strong>${Sec.esc(f.name)}</strong> • ${v.videoWidth}×${v.videoHeight} (${ratio}) • ${Math.round(v.duration)} сек.`;
+      document.getElementById('grabFrameBtn').style.display = 'inline-flex';
+      showIsland('Видео загружено 🎬');
+    };
+  }
+  document.getElementById('videoFileInput')?.addEventListener('change', (e) => loadVideoFile(e.target.files?.[0]));
+  const vDrop = document.getElementById('videoDropZone');
+  vDrop?.addEventListener('dragover', (e) => e.preventDefault());
+  vDrop?.addEventListener('drop', (e) => { e.preventDefault(); loadVideoFile(e.dataTransfer?.files?.[0]); });
+
+  ['edRatio', 'edPos', 'edFilter', 'edColor', 'edTitle', 'edSubtitle', 'edVignette'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', renderCoverCanvas);
+    document.getElementById(id)?.addEventListener('change', renderCoverCanvas);
+  });
+
+  document.getElementById('historySearch')?.addEventListener('input', (e) => renderHistoryList(e.target.value));
+  document.getElementById('cmdSearch')?.addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('#cmdList button').forEach(b => { b.style.display = b.textContent.toLowerCase().includes(q) ? 'flex' : 'none'; });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault(); openModal('cmdModal'); document.getElementById('cmdSearch')?.focus();
+    } else if (e.key === 'Escape') { closeModals(); closeDrawer(); }
+  });
+
+  /* ================= 15. PWA & START ================= */
+  try {
+    const m = { name: 'NEXUS AI ULTRA', short_name: 'NEXUS AI', start_url: '.', display: 'standalone', background_color: '#090D1A', theme_color: '#6366F1' };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/json' }));
+    document.head.appendChild(link);
+  } catch {}
+
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPWA = e; });
+
+  syncUI();
+  setTimeout(() => showIsland('✨ NEXUS AI ULTRA готов к работе'), 450);
+});
+</script>
+</body>
+</html>
